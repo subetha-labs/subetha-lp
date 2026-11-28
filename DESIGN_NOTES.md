@@ -35,8 +35,11 @@ own palette, each inside a focusable box that scrolls on its own on a narrow scr
 - Dates are part of the status: 2026-10-31 and 2026-11-01 (public Sepolia runs), 2026-11-09 (hosted switchover),
   2026-11-08 (serialized-order measurement). Mainnet is a plan, not a status.
 - No hosted hostnames, paths, URL templates, asset addresses, prices, probe amounts, token or header values, or
-  runbook commands with connection details. Registration is described by role. Source is "provided to design
-  partners on request"; there is no v2 npm package.
+  runbook commands with connection details. Registration is described by role. Since 2026-11-28 (owner decision): the Provider
+  packages are stated as installed from the npm registry at exact versions, with "no npm provenance attestation"
+  and the integrity check next to them; the page shows no install command and no unversioned availability claim.
+  Access to the source repository is "provided to design partners on request". (Until 2026-11-28 the page said
+  there was no v2 npm package, which was true on 2026-11-13.)
 - The Router is a separate product. Until 2026-11-28 the rule was "one FAQ entry, nothing more". By owner request
   (2026-11-28) the page has a section, "SubEtha and the Router", with two diagrams: it describes, from dated
   deployment records, the one capped demonstration route on which the Router's inbound leg is a SubEtha v2 payment.
@@ -76,9 +79,13 @@ own palette, each inside a focusable box that scrolls on its own on a narrow scr
 - New blocks in "How it works": the parts (a component diagram and one paragraph per part) and one purchase (a
   sequence diagram and its nine steps). New section 06, "SubEtha and the Router" (a component diagram, a sequence
   diagram with ten steps, the limits). FAQ and Contact are now 07 and 08.
-- Not changed, and known to be behind the product: the package and source statements ("source 0.2.0, unpublished",
-  "no v2 package on npm") in "For Providers", "Where it stands" and the FAQ. They are dated 2026-11-13 by the
-  status intro and need their own revision, because the claims guard has a rule on npm availability.
+- Package and source statements (second change of the day, owner decision): "For Providers", "Where it stands"
+  and the FAQ now follow the docs site's "Source access and licence": `@subetha/provider` 0.4.0,
+  `@subetha/x402-scheme` 0.2.0 and `@subetha/provider-tools` 0.2.0 from the npm registry at exact versions. The
+  claims guard's `npm-v2` rule is unchanged. It matches a few patterns only (install commands, "available on npm",
+  "npm package" near "v2"); it does not check that a statement about npm carries its qualifications. Those are held
+  by the page contract, which now pins the exact-version, no-provenance and integrity-check sentences in both
+  languages, and by review.
 - Guards: the page contract pins the new ids and sentences; the mobile check lets a diagram scroll inside `.dgbox`.
 
 ## Language parity
