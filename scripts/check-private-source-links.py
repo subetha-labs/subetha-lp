@@ -385,7 +385,7 @@ def require_links(page, lang, suffix):
 
 
 def check_root(page, source):
-    for required in ('top', 'problem', 'how-it-works', 'visibility', 'providers', 'status', 'faq', 'contact'):
+    for required in ('top', 'problem', 'how-it-works', 'parts', 'purchase', 'visibility', 'providers', 'status', 'router-relation', 'faq', 'contact'):
         assert required in page.ids, f'Missing EN id: {required}'
         assert required + '-ja' in page.ids, f'Missing JA id: {required}-ja'
     for gone in ('history', 'history-ja', 'protocol', 'protocol-ja'):
@@ -403,11 +403,19 @@ def check_root(page, source):
                    'payer・金額・token・取引時刻は公開のまま', '独立に定量評価されておらず', '相関による推測は可能'):
         assert marker in lede['ja'], f'JA subline qualifier missing: {marker}'
     text = {'en': page.ids['en']['text'], 'ja': page.ids['ja']['text']}
-    for marker in ('Configuration: hosted testnet (since 2026-11-09)', 'Hosted testnet (since 2026-11-09)', 'Facilitator operator, self-run',
+    for marker in ('Configuration: hosted testnet (since 2026-11-09)', 'Hosted testnet (since 2026-11-09)', 'Coordinator operator, hosted testnet', 'Standalone facilitator operator, self-run',
+                   'SubEtha Coordinator (holds your POS key only; sends no transaction)', 'that relay was removed',
+                   'One capped demonstration route, as the deployment records describe it. Testnet only.',
+                   'It is one capped demonstration route on a testnet, not a general integration.',
+                   'Nothing on this page establishes privacy properties for purchases made through the Router',
+                   'no further integration or roadmap promise is made',
                    'Is it anonymous?', 'Can I use it in production?', 'How is this different from the Router?', 'Is the source public?',
                    'What do my customers need?', 'design partners', 'delegated x402 facilitator', 'Testnet registration requests go to the same address'):
         assert marker in text['en'], f'Missing EN marker: {marker}'
-    for marker in ('構成: hosted testnet（2026-11-09 以降）', 'Hosted testnet（2026-11-09 以降）', 'facilitator 運用者、self-run',
+    for marker in ('構成: hosted testnet（2026-11-09 以降）', 'Hosted testnet（2026-11-09 以降）', 'Coordinator 運用者、hosted testnet', 'standalone facilitator 運用者、self-run',
+                   'SubEtha Coordinator（あなたの POS key のみ保持。トランザクションを送らない）', 'この中継は取り除かれ',
+                   '配備記録にある、上限つきの実証用 route 1 本です。testnet のみ。', '一般的な統合ではありません。',
+                   'Router 経由の購入の秘匿性について、このページは何も示しません。', 'これ以上の統合や予定の約束はしません',
                    '匿名ですか？', '本番で使えますか？', 'Router と何が違いますか？', 'ソースは公開ですか？', '顧客側で何が必要ですか？',
                    '設計パートナー', '委任先の x402 facilitator', 'テストネット登録の相談も同じ宛先'):
         assert marker in text['ja'], f'Missing JA marker: {marker}'

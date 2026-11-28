@@ -1,6 +1,7 @@
 # SubEtha LP — Design Notes
 
-Status: v2 content on the v4 visual design (2026-11-13). The V1-era archive page was removed on 2026-11-14 (its
+Status: v2 content on the v4 visual design (2026-11-13); names, settlement path and diagrams updated on 2026-11-28
+(see "Revision of 2026-11-28"). The V1-era archive page was removed on 2026-11-14 (its
 old URLs still redirect to `/`). The visual system is unchanged; this revision replaces what the page says.
 
 ## Why the rewrite
@@ -13,15 +14,21 @@ multi-Provider testnet configuration since 2026-11-09. Every section was rewritt
 ## Design direction (unchanged)
 
 Editorial paper background, ink typography, rules and asymmetric layouts; cards only for real objects (the public
-ledger reading, timeline rows); restrained motion with a reduced-motion path. No new dependencies, images or fonts.
+ledger reading, timeline rows); restrained motion with a reduced-motion path. No new dependencies, image files or
+fonts. Diagrams are inline SVG in the page (owner request, 2026-11-28): no file, no script, styled by the page's
+own palette, each inside a focusable box that scrolls on its own on a narrow screen.
 
 ## Content rules
 
 - Headline and subline are fixed sentences; every qualifier in the subline must survive editing.
 - Order: buyer value → Provider value (labelled hypothesis) → mechanism → who sees what → what you need →
   dated records → contact.
-- Two facilitator configurations exist. Every flow, row and diagram names its configuration ("hosted testnet
-  (since 2026-11-09)" or "self-run"); they never share a sentence.
+- Names (since 2026-11-27): the multi-Provider service is the SubEtha Coordinator; a facilitator, in the x402
+  sense, broadcasts and pays the gas (SubEtha's settle facilitator, or one the Provider chooses); the single-merchant
+  daemon that does both jobs is the standalone facilitator. Package names and messages keep the old word.
+- Two configurations exist: the hosted testnet (a Coordinator with a facilitator) and the self-run standalone
+  facilitator. Every flow, row and diagram names its configuration ("hosted testnet (since 2026-11-09)" or
+  "self-run"); they never share a sentence.
 - What is public stays public in the copy: payer, amount, token, per-order address, time. The claimed property is
   the direct public link between a per-order `payTo` and the merchant's shielded funds, always with "not
   independently quantified" and "correlation remains".
@@ -30,7 +37,12 @@ ledger reading, timeline rows); restrained motion with a reduced-motion path. No
 - No hosted hostnames, paths, URL templates, asset addresses, prices, probe amounts, token or header values, or
   runbook commands with connection details. Registration is described by role. Source is "provided to design
   partners on request"; there is no v2 npm package.
-- The Router is a separate product: one FAQ entry with the distinction and links, nothing more.
+- The Router is a separate product. Until 2026-11-28 the rule was "one FAQ entry, nothing more". By owner request
+  (2026-11-28) the page has a section, "SubEtha and the Router", with two diagrams: it describes, from dated
+  deployment records, the one capped demonstration route on which the Router's inbound leg is a SubEtha v2 payment.
+  The section always carries its limits (one route, testnet, no privacy property established for Router purchases,
+  no further integration or roadmap promise), says "on that route" and never that the Router is built on SubEtha v2
+  in general, and states no present-tense availability. The Router page itself is unchanged.
 
 ## Guards
 
@@ -45,7 +57,8 @@ ledger reading, timeline rows); restrained motion with a reduced-motion path. No
   carries a real private repository link; the mobile-scope fixture uses the synthetic `fixture-org/private-fixture`
   entry, count-fixed at one occurrence, and the `--repo` pass rejects any exception naming a real repository), and a
   `--repo` pass over the whole repository. Fixtures in `tests/output/`.
-- `scripts/check-router.py`, `scripts/check-mobile-layout.py`: unchanged. `scripts/check-mobile-scope.py`: the
+- `scripts/check-router.py`: unchanged. `scripts/check-mobile-layout.py`: since 2026-11-28 a diagram may scroll inside
+  its own `.dgbox`, like a code box; the box itself and the page are still checked. `scripts/check-mobile-scope.py`: the
   private-link rejection fixture uses the synthetic entry (2026-11-14); the stale protected-file name of the deleted
   V1 archive was replaced by `DESIGN_NOTES.md`.
 - Bounded mobile task scope (`check-router.py --scope mobile --base`): CI applies it only to pull requests whose head
@@ -54,6 +67,19 @@ ledger reading, timeline rows); restrained motion with a reduced-motion path. No
   gate, which rejects every non-mobile change, so a fixture or checker edit in an ordinary PR could not pass CI.
   On other branches CI reports whether mobile files changed and reviews them as ordinary changes; the mobile layout
   contract and the scope fixtures still run on every PR and on pushes to `main`.
+
+## Revision of 2026-11-28
+
+- Wording: "facilitator" for the multi-Provider service became "SubEtha Coordinator"; the settlement text follows
+  the removal of the relay (2026-11-22) and the settle facilitator (2026-11-25), with one dated row under "Where it
+  stands". The status intro says which entries were re-read.
+- New blocks in "How it works": the parts (a component diagram and one paragraph per part) and one purchase (a
+  sequence diagram and its nine steps). New section 06, "SubEtha and the Router" (a component diagram, a sequence
+  diagram with ten steps, the limits). FAQ and Contact are now 07 and 08.
+- Not changed, and known to be behind the product: the package and source statements ("source 0.2.0, unpublished",
+  "no v2 package on npm") in "For Providers", "Where it stands" and the FAQ. They are dated 2026-11-13 by the
+  status intro and need their own revision, because the claims guard has a rule on npm availability.
+- Guards: the page contract pins the new ids and sentences; the mobile check lets a diagram scroll inside `.dgbox`.
 
 ## Language parity
 
