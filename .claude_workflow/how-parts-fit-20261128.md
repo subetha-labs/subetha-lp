@@ -74,3 +74,18 @@ design notes), REVISE (the 0.4.0 sentence was too broad), LGTM.
   records, not an availability check. Publishing them on this page is a new public statement: owner decision at
   merge.
 - A merge publishes the page (Cloudflare Pages). No deployment was made or tested.
+
+## 7. Second change of the day: package and source statements (owner decision, 2026-11-28)
+
+Branch `docs/lp-package-statements-20261128`, stacked on the change above. "For Providers" (intro, registration,
+"Source and licence"), "Where it stands" ("Packages and licence") and the FAQ ("Is the source public?") now follow
+the docs site's "Source access and licence": `@subetha/provider` 0.4.0, `@subetha/x402-scheme` 0.2.0 and
+`@subetha/provider-tools` 0.2.0, installed from the npm registry at exact versions; no npm provenance attestation;
+every copy checked against the integrity values in the registration guide; the repository stays private. The dated
+qualification added in section 2 is removed again, because the statements themselves are now current.
+
+The page contract pins the exact-version, no-provenance, integrity-check and private-repository sentences in both
+languages. The claims guard's `npm-v2` rule is unchanged; it covers a few patterns only, as `DESIGN_NOTES.md` says.
+
+Checks: all checkers and fixtures green. Review: Codex CLI (`gpt-6-astra`), REVISE (the note overstated what the
+guard rule protects) then LGTM. No browser pass was repeated: text only, no layout or markup change.

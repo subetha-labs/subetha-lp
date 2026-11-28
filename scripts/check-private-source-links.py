@@ -409,6 +409,9 @@ def check_root(page, source):
                    'It is one capped demonstration route on a testnet, not a general integration.',
                    'Nothing on this page establishes privacy properties for purchases made through the Router',
                    'no further integration or roadmap promise is made',
+                   'is installed from the npm registry at exactly those versions',
+                   'The three versions carry no npm provenance attestation; every copy is checked against the integrity values',
+                   'the source repository is not',
                    'Is it anonymous?', 'Can I use it in production?', 'How is this different from the Router?', 'Is the source public?',
                    'What do my customers need?', 'design partners', 'delegated x402 facilitator', 'Testnet registration requests go to the same address'):
         assert marker in text['en'], f'Missing EN marker: {marker}'
@@ -416,6 +419,8 @@ def check_root(page, source):
                    'SubEtha Coordinator（あなたの POS key のみ保持。トランザクションを送らない）', 'この中継は取り除かれ',
                    '配備記録にある、上限つきの実証用 route 1 本です。testnet のみ。', '一般的な統合ではありません。',
                    'Router 経由の購入の秘匿性について、このページは何も示しません。', 'これ以上の統合や予定の約束はしません',
+                   'npm レジストリからこのとおりの版で入れます', '3 つの版に npm の provenance 証明は付いていません。どの写しも、登録ガイドにある integrity 値と照合します。',
+                   'ソースの repository は公開していません',
                    '匿名ですか？', '本番で使えますか？', 'Router と何が違いますか？', 'ソースは公開ですか？', '顧客側で何が必要ですか？',
                    '設計パートナー', '委任先の x402 facilitator', 'テストネット登録の相談も同じ宛先'):
         assert marker in text['ja'], f'Missing JA marker: {marker}'
