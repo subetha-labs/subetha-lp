@@ -27,12 +27,13 @@ Open `http://127.0.0.1:4173/`.
 
 1. Hero — 見出し、必須 subline（全修飾語）、hosted testnet の公開台帳の読み方
 2. Problem (`#problem`) — 買い手側の利用の露出 / Provider 側の売上の露出（仮説と明記）
-3. How it works (`#how-it-works`) — 標準 x402 `exact` の 5 ステップ（hosted testnet 構成と明記）、配信のあと、構成図
+3. How it works (`#how-it-works`) — 標準 x402 `exact` の 5 ステップ（hosted testnet 構成と明記）、配信のあと、構成図、部品の図と説明（`#parts`）、購入 1 件のシーケンス図と 9 手順（`#purchase`）
 4. Who sees what (`#visibility`) — 公開チェーン / 買い手 / Provider / 運用者（hosted と self-run は別行）/ 直接結び付かないもの / 公開 withdraw、相関、信頼境界
 5. For Providers (`#providers`) — 変わらないもの・変わるもの、hosted の配信リスク開示、必要なもの、登録の概要、ソースとライセンス、Docs `/v2/providers/`
 6. Status (`#status`) — 日付つきの repository の記録、検証の限界、計画、hosted が約束しないもの、パッケージとライセンス、Docs `/v2/status/`
-7. FAQ (`#faq`) — 匿名か、既存 x402 との両立、顧客側の要件、Router との違い、本番利用、ソース公開、「配信済み」の意味
-8. Contact (`#contact`) — コピー CTA、X、テストネット登録の相談
+7. SubEtha and the Router (`#router-relation`) — 実証用の route 1 本での関係（日付つきの配備記録）、部品の図、シーケンス図と 10 手順、言っていないこと
+8. FAQ (`#faq`) — 匿名か、既存 x402 との両立、顧客側の要件、Router との違い、本番利用、ソース公開、「配信済み」の意味
+9. Contact (`#contact`) — コピー CTA、X、テストネット登録の相談
 
 JA ブロックの id は `-ja` 付き。
 
@@ -66,5 +67,6 @@ claims ガードの例外は 1 文・1 出現ごとに `<!-- claims-ok rule=<rul
 
 - 文言の根拠は内部の主張マトリクスに固定（主張 ID で参照。マトリクス自体は repo に置かない）
 - 非公開のホスト名・パス・テンプレート・アドレス・価格・資格情報・private repo リンクを公開物に載せない
-- hosted testnet と self-run facilitator の構成を 1 文・1 行・1 図に混ぜない
+- hosted testnet（Coordinator と facilitator）と self-run の standalone facilitator の構成を 1 文・1 行・1 図に混ぜない
+- 図はページ内の inline SVG（画像ファイルを足さない）。Router との関係は「その route では」と日付つきの記録として書き、限界を必ず添える
 - merge は公開（Cloudflare Pages）。オーナー承認が必要

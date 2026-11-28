@@ -115,7 +115,7 @@ LAYOUT = r'''({lang, width}) => {
   // Inspect all visible boxes; only naturally wide code/table descendants may scroll.
   for (const el of root.querySelectorAll('main *, footer *')) {
     if (!el.getClientRects().length || el.closest('details:not([open])') && !el.closest('summary')) continue;
-    if (el.parentElement.closest('.codebox, .out, .rail-table-wrap')) continue;
+    if (el.parentElement.closest('.codebox, .out, .rail-table-wrap, .dgbox')) continue;
     const r = box(el);
     check(r.left >= -1 && r.right <= width + 1, 'clipped ' + el.tagName + '.' + el.className);
   }
