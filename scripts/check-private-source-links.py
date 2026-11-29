@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Offline public-output guard: served inventory, redirect boundary, v2 page contract, D3 shapes, D4 links.
+"""Offline public-output guard: served inventory, redirect boundary, v2 page contract, public-file contract, D3 shapes, D4 links.
 
-    python3 -B scripts/check-private-source-links.py            # served inventory + mandatory archive page
+    python3 -B scripts/check-private-source-links.py            # served inventory, mandatory files, public-file contract
     python3 -B scripts/check-private-source-links.py --repo     # D3/D4 over every tracked text file
-    python3 -B scripts/check-private-source-links.py --fixtures # self-test against tests/output/fail-*
+    python3 -B scripts/check-private-source-links.py --fixtures # self-test: site-root boundary, public-file contracts, tests/output/fail-*
     python3 -B scripts/check-private-source-links.py --list     # URLs, commands, amounts and NAME= tokens for review
 
 Known hosted hostnames, paths, path templates, credential names and runbook script names are matched by SHA-256
@@ -86,7 +86,14 @@ e0f2ef3367d341942d6369fe6ec8e85f4e6cf2305cbb63db8f27b07493442818 e81508453204821
 15e565e9cc2b3f317ed89495ae2b5435b9e19421f7d1e3efcf31163ee4da2c56 062e0914e679afa4736380510a678be0f96b336beaaecc3d028f66d9e08f9bd6 abf87c0d0b0e2148deab364b6e364cfca8c754ed2fe54c1be06d22f07c892c9c 0055b038262e562567b5a1bb6e580c489cecc0c5c9ce08ed817f873dc42d0356 ca32ad902f78bfee121f385616b828b4929ca291d2675f6917701a52de2d96d1
 '''.split())
 BINARY_SUFFIXES = {'.png', '.ico', '.jpg', '.jpeg', '.gif', '.webp', '.woff', '.woff2', '.ttf', '.otf', '.pdf'}
-MANDATORY = ('index.html', 'router/index.html', 'router/llms.txt')   # the V1 archive page was removed on 2026-11-14; its URLs still 302 to /
+SITE_ORIGIN = 'https://subethalabs.com'
+# Site-root files every public site is expected to answer for, listed one by one (2026-11-30). The boundary is not
+# widened by pattern: any other tracked file outside index.html, _redirects, router/ and assets/ is still a stray.
+SITE_ROOT_FILES = ('404.html', 'robots.txt', 'sitemap.xml', '.well-known/security.txt')
+SITEMAP_URLS = (SITE_ORIGIN + '/', SITE_ORIGIN + '/router/')     # pages that exist; nothing else is listed
+SECURITY_CONTACT = 'mailto:contact@subethalabs.com'
+SECURITY_CANONICAL = SITE_ORIGIN + '/.well-known/security.txt'
+MANDATORY = ('index.html', 'router/index.html', 'router/llms.txt') + SITE_ROOT_FILES   # the V1 archive page was removed on 2026-11-14; its URLs still 302 to /
 EXPECTED_REDIRECTS = {
     ('/index-v3-previous.html', '/', '302'), ('/index-v3-previous', '/', '302'),
     ('/scripts/*', '/', '302'), ('/tests/*', '/', '302'), ('/.github/*', '/', '302'),
@@ -192,15 +199,20 @@ def redirected(path, rules):
 
 
 def is_site_file(path):
-    return path == 'index.html' or path == '_redirects' or path.startswith('router/') or path.startswith('assets/')
+    return (path == 'index.html' or path == '_redirects' or path in SITE_ROOT_FILES
+            or path.startswith('router/') or path.startswith('assets/'))
 
 
 def public_inventory():
-    """Tracked files minus redirected paths, plus the four mandatory pages. Fails closed on any stray file."""
+    """Tracked files minus redirected paths, plus the mandatory files. Fails closed on any stray file, on a
+    mandatory file that is missing or untracked, and on a mandatory file hidden behind a redirect rule."""
     rules = redirect_rules()
-    served = [p for p in tracked_files() if not redirected('/' + p, rules)]
+    tracked = tracked_files()
+    served = [p for p in tracked if not redirected('/' + p, rules)]
     stray = [p for p in served if not is_site_file(p)]
     assert not stray, f'Tracked files would be served outside the site boundary; add a redirect rule: {stray}'
+    missing = [p for p in MANDATORY if p not in served or not (ROOT / p).is_file()]
+    assert not missing, f'Mandatory public files must exist, be tracked and not be redirected: {missing}'
     return sorted(set(served) | set(MANDATORY))
 
 
@@ -449,6 +461,185 @@ def check_pages(inventory):
             check_root(page, (ROOT / name).read_text(encoding='utf-8'))
 
 
+def check_robots(text):
+    """Allow everything and name the sitemap; no other directive."""
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith('#')]
+    expected = ['User-agent: *', 'Allow: /', 'Sitemap: ' + SITE_ORIGIN + '/sitemap.xml']
+    assert lines == expected, f'robots.txt must be exactly {expected}, got {lines}'
+
+
+def check_sitemap(text):
+    """A sitemaps.org urlset listing exactly the pages that exist."""
+    import xml.etree.ElementTree as ET
+    assert '<!DOCTYPE' not in text and '<!ENTITY' not in text, 'sitemap.xml must not declare a DTD or entities'
+    ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    try:
+        root = ET.fromstring(text.encode('utf-8'))
+    except ET.ParseError as error:
+        raise AssertionError(f'sitemap.xml is not well-formed XML: {error}')
+    assert root.tag == ns + 'urlset', f'sitemap.xml root must be a sitemaps.org urlset, got {root.tag}'
+    assert all(child.tag == ns + 'url' for child in root), 'sitemap.xml may only contain url entries'
+    assert all([part.tag for part in entry] == [ns + 'loc'] for entry in root), 'each sitemap.xml url entry must hold exactly one loc and nothing else'
+    elements = [root] + [node for entry in root for node in (entry, entry[0])]
+    assert not any(node.attrib for node in elements), 'sitemap.xml elements carry no attributes'
+    assert not any(len(entry[0]) for entry in root), 'a sitemap.xml loc holds text only'
+    structural = [root.text, root.tail] + [text for entry in root for text in (entry.text, entry.tail, entry[0].tail)]
+    assert not any((text or '').strip() for text in structural), 'sitemap.xml has text outside loc'
+    locs = tuple((entry[0].text or '').strip() for entry in root)
+    assert locs == SITEMAP_URLS, f'sitemap.xml must list exactly {SITEMAP_URLS}, got {locs}'
+
+
+def check_security_txt(text, now):
+    """RFC 9116: one Contact, one Expires (in the future, at most a year ahead), Preferred-Languages, Canonical."""
+    import datetime
+    fields = {}
+    for line in text.splitlines():
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        assert ':' in line, f'security.txt: not a field line: {line[:60]}'
+        key, value = line.split(':', 1)
+        fields.setdefault(key.strip().lower(), []).append(value.strip())
+    expected = {'contact', 'expires', 'preferred-languages', 'canonical'}
+    assert set(fields) == expected, f'security.txt fields must be exactly {sorted(expected)}, got {sorted(fields)}'
+    assert fields['contact'] == [SECURITY_CONTACT], f'security.txt Contact must be {SECURITY_CONTACT}'
+    assert fields['canonical'] == [SECURITY_CANONICAL], f'security.txt Canonical must be {SECURITY_CANONICAL}'
+    assert fields['preferred-languages'] == ['en, ja'], 'security.txt Preferred-Languages must be "en, ja"'
+    assert len(fields['expires']) == 1, 'security.txt must carry exactly one Expires field'
+    stamp = fields['expires'][0]
+    shape = 'security.txt Expires must be a fixed-width RFC 3339 UTC timestamp such as 2027-01-01T00:00:00Z'
+    assert re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', stamp), shape     # strptime alone accepts 2027-1-1T0:0:0Z
+    try:
+        expires = datetime.datetime.strptime(stamp, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
+    except ValueError:
+        raise AssertionError(shape)
+    assert expires > now, f'security.txt has expired ({stamp}); renew Expires'
+    # RFC 9116 recommends less than a year ahead; 366 days is this repository's bound, not the RFC's wording.
+    assert expires <= now + datetime.timedelta(days=366), 'security.txt Expires must be at most 366 days ahead (repository bound; RFC 9116 recommends less than a year)'
+    return (expires - now).days
+
+
+def check_not_found(source):
+    """The 404 page is served at any depth, so every reference is root-absolute or an https URL; it carries no
+    mail-client link, no script and no in-page anchor, and asks not to be indexed. Reference forms this check does
+    not resolve (srcset, inline style, CSS url() and @import, dot segments, percent escapes) are refused outright."""
+    assert source.startswith('<!doctype html>'), '404.html: missing doctype'
+    assert 'mailto:' not in source, '404.html: contact email must not launch a mail client'
+    page = Page(source)
+
+    class Duplicates(HTMLParser):
+        found = []
+
+        def handle_starttag(self, tag, attrs):
+            names = [name for name, _ in attrs]
+            self.found += [f'{tag} {name}' for name in set(names) if names.count(name) > 1]
+
+    Duplicates().feed(source)
+    # Page keeps the last of two equal attribute names, a browser keeps the first; refuse the ambiguity.
+    assert not Duplicates.found, f'404.html: duplicate attribute on one element: {Duplicates.found}'
+    robots = [n['attrs'].get('content') for n in page.nodes if n['tag'] == 'meta' and n['attrs'].get('name') == 'robots']
+    assert robots == ['noindex'], f'404.html: exactly one robots meta with content "noindex" is required, got {robots}'
+    assert '\\' not in source, '404.html: no backslash (a CSS escape can spell url() or @import past this check)'
+    assert not re.search(r'url\s*\(|@import', source, re.I), '404.html: no CSS url() or @import (not resolved by this check)'
+    assert any(n['tag'] == 'meta' and n['attrs'].get('name') == 'viewport' for n in page.nodes), '404.html: missing viewport'
+    assert not any(n['tag'] == 'script' for n in page.nodes), '404.html: no script'
+    for node in page.nodes:
+        for attr in ('srcset', 'style', 'poster', 'data', 'action', 'formaction', 'background', 'ping', 'imagesrcset'):
+            assert attr not in node['attrs'], f'404.html: {attr} attribute is not allowed (not resolved by this check)'
+        for attr in ('href', 'src'):
+            value = node['attrs'].get(attr)
+            if value is None:
+                continue
+            assert value == value.strip() and not re.search(r'\.\.|%|\\|\s', value if value.startswith('/') else ''), \
+                f'404.html: {attr} must be a plain path without dot segments, escapes or spaces: {value}'
+            assert value.startswith('https://') or (value.startswith('/') and not value.startswith('//')), \
+                f'404.html: {attr} must be root-absolute or https (the page is served at any depth): {value}'
+            if value.startswith('/'):
+                target = value.lstrip('/').split('#')[0].split('?')[0]
+                target = 'index.html' if target == '' else target + 'index.html' if target.endswith('/') else target
+                assert (ROOT / target).is_file() and is_site_file(target) and target != '_redirects', f'404.html: {attr} points at a file that is not served: {value}'
+    assert any(n['tag'] == 'a' and n['attrs'].get('href') == '/' for n in page.nodes), '404.html: missing link to /'
+
+
+def check_public_files():
+    import datetime
+    check_robots((ROOT / 'robots.txt').read_text(encoding='utf-8'))
+    check_sitemap((ROOT / 'sitemap.xml').read_text(encoding='utf-8'))
+    check_not_found((ROOT / '404.html').read_text(encoding='utf-8'))
+    return check_security_txt((ROOT / '.well-known/security.txt').read_text(encoding='utf-8'),
+                              datetime.datetime.now(datetime.timezone.utc))
+
+
+def expect_failure(label, function, *args):
+    try:
+        function(*args)
+    except AssertionError:
+        return
+    raise AssertionError(f'public-file fixture should fail: {label}')
+
+
+def run_public_file_fixtures():
+    """Self-test of the site-root boundary and of each public-file contract, on synthetic content."""
+    import datetime
+    for name in SITE_ROOT_FILES + ('index.html', '_redirects', 'router/llms.txt', 'assets/mobile.css'):
+        assert is_site_file(name), name
+    for name in ('terms.html', 'privacy.html', 'robots.txt.bak', 'security.txt', '.well-known/other.txt', '.well-known/security.txt.sig',
+                 'well-known/security.txt', 'sitemap-2.xml', '404/index.html', 'humans.txt', 'README.md', 'scripts/x.py'):
+        assert not is_site_file(name), f'{name} must stay outside the site boundary'
+    robots = 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE_ORIGIN + '/sitemap.xml\n'
+    check_robots(robots)
+    expect_failure('robots disallow', check_robots, robots.replace('Allow: /', 'Disallow: /'))
+    expect_failure('robots without sitemap', check_robots, 'User-agent: *\nAllow: /\n')
+    expect_failure('robots foreign sitemap', check_robots, robots.replace(SITE_ORIGIN, 'https://example.test'))
+    head = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    entry = '<url><loc>{}</loc></url>'
+    sitemap = head + ''.join(entry.format(u) for u in SITEMAP_URLS) + '</urlset>'
+    check_sitemap(sitemap)
+    expect_failure('sitemap extra url', check_sitemap, sitemap.replace('</urlset>', entry.format(SITE_ORIGIN + '/terms') + '</urlset>'))
+    expect_failure('sitemap missing url', check_sitemap, head + entry.format(SITEMAP_URLS[0]) + '</urlset>')
+    expect_failure('sitemap wrong namespace', check_sitemap, sitemap.replace('sitemaps.org', 'example.test'))
+    expect_failure('sitemap malformed', check_sitemap, sitemap.replace('</urlset>', ''))
+    expect_failure('sitemap second loc', check_sitemap, sitemap.replace('</loc></url></urlset>', '</loc><loc>https://example.test/</loc></url></urlset>'))
+    expect_failure('sitemap loc child', check_sitemap, sitemap.replace('/router/</loc>', '/router/<bad/></loc>'))
+    expect_failure('sitemap attribute', check_sitemap, sitemap.replace('<url><loc>', '<url id="a"><loc>', 1))
+    expect_failure('sitemap stray text', check_sitemap, sitemap.replace('</url></urlset>', '</url>https://example.test/</urlset>'))
+    expect_failure('sitemap extra child', check_sitemap, sitemap.replace('</loc></url></urlset>', '</loc><priority>1.0</priority></url></urlset>'))
+    now = datetime.datetime(2026, 11, 30, tzinfo=datetime.timezone.utc)
+    security = ('Contact: ' + SECURITY_CONTACT + '\nExpires: 2027-11-01T00:00:00Z\nPreferred-Languages: en, ja\n'
+                'Canonical: ' + SECURITY_CANONICAL + '\n')
+    assert check_security_txt(security, now) == 336
+    expect_failure('security.txt expired', check_security_txt, security, now + datetime.timedelta(days=400))
+    expect_failure('security.txt too far ahead', check_security_txt, security.replace('2027-11-01', '2028-01-01'), now)
+    expect_failure('security.txt bad date', check_security_txt, security.replace('2027-11-01T00:00:00Z', '2027-11-01'), now)
+    expect_failure('security.txt loose date', check_security_txt, security.replace('2027-11-01T00:00:00Z', '2027-1-1T0:0:0Z'), now)
+    expect_failure('security.txt other contact', check_security_txt, security.replace('contact@', 'someone@'), now)
+    expect_failure('security.txt no canonical', check_security_txt, security.split('Canonical')[0], now)
+    expect_failure('security.txt two expires', check_security_txt, security + 'Expires: 2027-10-01T00:00:00Z\n', now)
+    expect_failure('security.txt extra field', check_security_txt, security + 'Policy: https://example.test/policy\n', now)
+    page = ('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex">'
+            '<title>x</title></head><body><a href="/">home</a><img src="/assets/brand/favicon.ico" alt=""></body></html>')
+    check_not_found(page)
+    expect_failure('404 relative asset', check_not_found, page.replace('src="/assets', 'src="assets'))
+    expect_failure('404 protocol-relative', check_not_found, page.replace('src="/assets', 'src="//example.test/assets'))
+    expect_failure('404 unserved target', check_not_found, page.replace('/assets/brand/favicon.ico', '/README.md'))
+    expect_failure('404 missing target', check_not_found, page.replace('/assets/brand/favicon.ico', '/terms'))
+    expect_failure('404 anchor', check_not_found, page.replace('href="/"', 'href="#top"'))
+    expect_failure('404 mail link', check_not_found, page.replace('home</a>', 'home</a><a href="mailto:x@example.test">m</a>'))
+    expect_failure('404 indexable', check_not_found, page.replace('<meta name="robots" content="noindex">', ''))
+    expect_failure('404 script', check_not_found, page.replace('</body>', '<script></script></body>'))
+    expect_failure('404 dot segment', check_not_found, page.replace('/assets/brand/favicon.ico', '/assets/../README.md'))
+    expect_failure('404 escaped path', check_not_found, page.replace('/assets/brand/favicon.ico', '/assets/%2e%2e/README.md'))
+    expect_failure('404 srcset', check_not_found, page.replace('alt=""', 'alt="" srcset="assets/brand/favicon.ico 1x"'))
+    expect_failure('404 inline style', check_not_found, page.replace('alt=""', 'alt="" style="color:red"'))
+    expect_failure('404 css url', check_not_found, page.replace('</head>', '<style>body{background:url(assets/x.png)}</style></head>'))
+    expect_failure('404 css escape', check_not_found, page.replace('</head>', '<style>body{background:u\\72l(assets/x.png)}</style></head>'))
+    expect_failure('404 config target', check_not_found, page.replace('/assets/brand/favicon.ico', '/_redirects'))
+    expect_failure('404 duplicate src', check_not_found, page.replace('src="/assets', 'src="assets/missing.svg" src="/assets'))
+    expect_failure('404 duplicate content', check_not_found, page.replace('content="noindex"', 'content="index" content="noindex"'))
+    expect_failure('404 loose noindex', check_not_found, page.replace('content="noindex"', 'content="notnoindex"'))
+    expect_failure('404 no home link', check_not_found, page.replace('href="/"', 'href="/router/"'))
+    print('PUBLIC_FILE_FIXTURES_OK site-root boundary (4 listed files in, 12 lookalikes out) and the robots, sitemap, security.txt and 404 contracts (4 passing, 39 failing cases)')
+
+
 MAGIC = {'.png': (b'\x89PNG\r\n\x1a\n',), '.ico': (b'\x00\x00\x01\x00',), '.jpg': (b'\xff\xd8\xff',), '.jpeg': (b'\xff\xd8\xff',)}
 
 
@@ -621,6 +812,8 @@ def run_served():
     check_redirects()
     inventory = public_inventory()
     check_pages(inventory)
+    global SECURITY_DAYS_LEFT
+    SECURITY_DAYS_LEFT = check_public_files()
     errors = []
     for name in inventory:
         if readable(name):
@@ -649,6 +842,7 @@ def run_repo():
 
 
 def run_fixtures():
+    run_public_file_fixtures()
     directory = ROOT / 'tests/output'
     cases = sorted(p for p in directory.iterdir() if p.name.startswith('fail-') and p.suffix == '.b64')
     assert cases, 'no output fixtures'
@@ -749,6 +943,8 @@ def main():
         sys.exit(1)
     print(f'PRIVATE_SOURCE_LINKS_OK served inventory of {len(inventory)} files: ' + ', '.join(inventory))
     print('ARCHIVE_REDIRECT_CONFIG_OK exact expected rule set; every tracked non-site file is redirected to / (302); deployed behaviour not tested')
+    print(f'PUBLIC_FILES_OK robots.txt (allow all, Sitemap line), sitemap.xml ({len(SITEMAP_URLS)} URLs), 404.html (noindex, root-absolute references), '
+          f'.well-known/security.txt (RFC 9116 fields; Expires in {SECURITY_DAYS_LEFT} days)')
     print('ROOT_CONTRACT_OK v2 ids, headline, subline qualifiers, configuration captions, Docs v2 links, no V1 wording')
 
 

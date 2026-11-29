@@ -8,9 +8,14 @@ SubEtha の静的ランディングページ（subethalabs.com）。SubEtha v2 �
 
 - `index.html` — 現行 LP（EN/JA、レスポンシブ、FAQ、言語切替、コピー CTA）
 - `router/index.html`, `router/llms.txt` — SubEtha Router のページ（別製品）
+- `404.html` — 存在しないパスの応答。これがあると Cloudflare Pages は未知のパスに LP 本体を 200 で返さず、このページを 404 で返す。どの深さのパスでも返るので、参照はすべて root 絶対パス（`/assets/...`）か https。script・ページ内アンカー・`mailto:` なし、`noindex`
+- `robots.txt` — 全許可と `Sitemap:` 行
+- `sitemap.xml` — 実在するページだけ（`/` と `/router/`）。ページを足したらここと `SITEMAP_URLS` を一緒に直す
+- `.well-known/security.txt` — RFC 9116。脆弱性報告の宛先（`Contact`）、`Expires`、`Preferred-Languages`、`Canonical`。**`Expires` は未来かつ 366 日以内（この repository の上限。RFC 9116 の推奨は 1 年未満）で、期限が切れると CI が落ちる。切れる前に日付を更新する**
 - （V1 時代の LP 保存版 `index-v3-previous.html` は 2026-11-14 に削除。旧 URL は `_redirects` で引き続き `/` へ 302）
 - `assets/` — ブランド、モバイル CSS/JS
-- `_redirects` — Cloudflare Pages の配信境界: 旧 archive URL と、`scripts/` `tests/` `.github/` `.claude_workflow/` `README.md` `DESIGN_NOTES.md` を `/` へ 302
+- `_redirects` — Cloudflare Pages の配信境界: 旧 archive URL と、`scripts/` `tests/` `.github/` `.claude_workflow/` `README.md` `DESIGN_NOTES.md` を `/` へ 302。redirect は asset の有無より先に効くので、`404.html` を置いてもこの 302 は変わらない
+- 配信物は `index.html`、`router/`、`assets/` と、上の 4 ファイル（`scripts/check-private-source-links.py` の `SITE_ROOT_FILES` に 1 つずつ列挙）だけ（`_redirects` は Pages が設定として読むファイルで、配信はされない）。それ以外の tracked file が配信される状態になるとガードが落ちる
 - `scripts/` — オフラインの検証スクリプト（下記）
 - `tests/claims/`, `tests/output/` — ガードの fixture。fail 系は `*.b64`（base64）で格納し、public repo に禁止表現や D3 形状の平文を置かない。読むときは `base64 -d`、直すときは平文を編集して再エンコードする（合成値のみ。実際のホスト名・パス・アドレス・価格は使わない）
 - `DESIGN_NOTES.md`, `.claude_workflow/` — 設計・検証ノート
@@ -42,8 +47,8 @@ JA ブロックの id は `-ja` 付き。
 CI（`.github/workflows/validate.yml`）と同じ手順:
 
 ```bash
-python3 -B scripts/check-private-source-links.py            # 配信インベントリ、_redirects、v2 ページ契約、D3 形状、D4 リンク
-python3 -B scripts/check-private-source-links.py --fixtures # 出力ガードの fixture
+python3 -B scripts/check-private-source-links.py            # 配信インベントリ、_redirects、v2 ページ契約、公開ファイル契約（404/robots/sitemap/security.txt）、D3 形状、D4 リンク
+python3 -B scripts/check-private-source-links.py --fixtures # 配信境界と公開ファイル契約の自己テスト、出力ガードの fixture
 python3 -B scripts/check-private-source-links.py --repo     # public repo 全体に D3/D4
 python3 -B scripts/check-claims.py --fixtures               # claims ガードの fixture
 python3 -B scripts/check-claims.py                          # 配信インベントリの主張レベル検査
@@ -56,7 +61,12 @@ python3 -B scripts/check-private-source-links.py --list     # URL・コマンド
 モバイル作業の境界ゲート（`python3 -B scripts/check-router.py --scope mobile --base <base>`）は、head ブランチ名が `mobile/` で始まる PR にだけ CI が適用します（2026-11-14 以降）。それ以外のブランチでモバイル系ファイル（`assets/mobile.css`、`assets/mobile-nav.js`、`scripts/check-mobile-layout.py`、`scripts/check-mobile-scope.py`）を変更した場合は通常の変更として扱い、CI は差分の stat を記録するだけです。モバイル契約（`check-mobile-layout.py`）とスコープ fixture（`check-mobile-scope.py`）は全 PR と `main` への push で実行されます。
 
 HTML マーカー（CI）: `exact`, `EIP-3009`, `mined receipt`, `zUSDC`, `testnet`, `public`, `independently quantified`, `correlation`。
-構造: doctype、`lang="en"`、`data-lang` EN/JA、`aria-pressed`、`prefers-reduced-motion`、`mailto:` なし、コピー CTA。
+構造（`index.html`）: doctype、`lang="en"`、`data-lang` EN/JA、`aria-pressed`、`prefers-reduced-motion`、`mailto:` なし、コピー CTA。
+`mailto:` 禁止はページ（`index.html` と `404.html`）の話で、メールクライアントを起動するリンクを置かないという意味です。`.well-known/security.txt` の `Contact:` は RFC 9116 が URI を要求するので `mailto:` で書きます（リンクではなく機械可読の宛先）。
+
+公開ファイル契約（`PUBLIC_FILES_OK`）: `robots.txt` は全許可と `Sitemap:` 行だけ、`sitemap.xml` は `/` と `/router/` だけ、`security.txt` は 4 フィールドだけで `Expires` が未来かつ 366 日以内、`404.html` は上記の形。4 ファイルは必須で、欠けても、untracked でも、redirect に隠れても落ちます。
+
+配信後の確認（オフラインのガードは配信の挙動を見ません）: preview か本番で `curl -sI` し、4 ファイルの `content-type`、未知のパスが 404、`_redirects` の 302 が残ること、`/router/` と `/router/llms.txt` が 200 のままであることを確かめます。
 
 claims ガードの例外は 1 文・1 出現ごとに `<!-- claims-ok rule=<rule> text="<文全体>" reason=denial|limitation|plan|technical -->` で付けます。
 行・段落・ページ単位の免除はありません。
