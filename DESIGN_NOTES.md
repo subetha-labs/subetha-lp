@@ -88,6 +88,15 @@ own palette, each inside a focusable box that scrolls on its own on a narrow scr
   languages, and by review.
 - Guards: the page contract pins the new ids and sentences; the mobile check lets a diagram scroll inside `.dgbox`.
 
+## Revision of 2026-11-29
+
+The package statements follow the kit release published that day: `@subetha/provider` 0.5.0 and
+`@subetha/provider-tools` 0.3.0, with `@subetha/x402-scheme` 0.2.0 unchanged. "Source and licence" also says, in
+both languages, that 0.5.0 settles as 0.4.0 does and that the two versions add the names `coordinator`
+and `--coordinator-url` for the Coordinator's address, with the old names still working. The sentence "this default
+needs the Provider extension 0.4.0 or later" under "How it works" stays as it is. The status intro dates the
+package entries 2026-11-29. No layout, structural markup or guard change.
+
 ## Language parity
 
 EN and JA carry the same sections, rows, dates and links. The EN tree is the static default. The language switch
