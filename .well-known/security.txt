@@ -1,0 +1,4 @@
+Contact: mailto:contact@subethalabs.com
+Expires: 2027-11-01T00:00:00Z
+Preferred-Languages: en, ja
+Canonical: https://subethalabs.com/.well-known/security.txt
