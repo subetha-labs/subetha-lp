@@ -26,7 +26,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS_V2 = 'https://docs.subethalabs.com/v2/'
 PROVIDERS_URL = DOCS_V2 + 'providers/'
 STATUS_URL = DOCS_V2 + 'status/'
-ROUTER_DOCS = DOCS_V2 + '#subetha-and-the-router'
+REGISTER_URL = DOCS_V2 + 'providers/register/'
+HOW_URL = DOCS_V2 + 'how-it-works/'
+PURCHASE_URL = DOCS_V2 + 'purchase/'
+BUYERS_URL = DOCS_V2 + 'buyers/'
+ROUTER_DOCS = DOCS_V2 + 'router/'
 ROUTER_PAGE = '/router/'
 PRIVATE_REPOS = {
     ('peaceandwhisky', 'subetha'),
@@ -154,7 +158,7 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         lang = attrs.get('lang', self.stack[-1]['lang'] if self.stack else '')
-        node = {'tag': tag, 'attrs': attrs, 'lang': lang, 'text': ''}
+        node = {'tag': tag, 'attrs': attrs, 'lang': lang, 'text': '', 'ancestors': list(self.stack)}
         self.nodes.append(node)
         if 'id' in attrs:
             assert attrs['id'] not in self.ids, f'Duplicate ID: {attrs["id"]}'
@@ -391,58 +395,164 @@ def check_text_file(name, source, errors, binary=False):
 def require_links(page, lang, suffix):
     nodes = [n for n in page.nodes if n['lang'] == lang]
     links = [n for n in nodes if n['tag'] == 'a']
-    for href in (DOCS_V2, PROVIDERS_URL, STATUS_URL, ROUTER_DOCS, ROUTER_PAGE, '#contact' + suffix, '#how-it-works' + suffix):
+    for href in (DOCS_V2, PROVIDERS_URL, REGISTER_URL, STATUS_URL, HOW_URL, PURCHASE_URL, BUYERS_URL, ROUTER_DOCS, ROUTER_PAGE,
+                 '#contact' + suffix, '#how-it-works' + suffix, '#visibility' + suffix):
         assert any(n['attrs'].get('href') == href and n['text'].strip() for n in links), f'Missing {lang} link: {href}'
     assert any(n['attrs'].get('data-copy') == 'contact@subethalabs.com' for n in nodes), f'Missing {lang} contact copy button'
     return nodes
 
 
+# The v2 page contract (DESIGN_NOTES.md, "Revision of 2026-12-01"). The page is short: the hero says what changes and
+# that the payments stay public, with a link to the limits; "Who sees what" holds the limits in full; any other section
+# that speaks about the link to the merchant's funds repeats the short disclosure and the link.
+ROOT_IDS = ('top', 'problem', 'how-it-works', 'parts', 'purchase', 'visibility', 'start', 'providers', 'status', 'router-relation', 'faq', 'contact')
+HEADLINE = {
+    'en': 'Same x402. A new receiving address for every order.',
+    'ja': 'x402 はそのまま。受取アドレスは注文ごとに新しく。',
+}
+LEDE_QUALIFIERS = {
+    'en': ('unmodified official x402 client', 'zUSDC (wrapped USDC)', 'its own receiving address',
+           'direct on-chain link between order payments and your shielded funds'),
+    'ja': ('無改造の公式 x402 クライアント', 'zUSDC（wrap した USDC）', '別の受取アドレス', '直接のオンチェーン上の結び付き'),
+}
+PUBLIC_LINE = {
+    'en': 'The payments themselves stay public: payer, amount, token and time.',
+    'ja': '支払いそのものは公開のままです（payer、金額、token、時刻）。',
+}
+# The limits, in full, inside "Who sees what". Each string is a whole statement or the part of one that carries it.
+VISIBILITY_STATEMENTS = {
+    'en': ('Payer address, amount, token, the per-order address and the time of the settle transaction.',
+           'Coordinator operator, hosted testnet',
+           "It holds only each Provider's POS key",
+           'It sends no transaction and cannot spend; it holds no seed and no view key.',
+           'Standalone facilitator operator, self-run',
+           'Holds the merchant and broadcaster keys',
+           'This is a property of the zERC20 v2 SDK design; it has not been independently quantified, and correlation remains possible.',
+           'Public withdrawals are public',
+           'can suggest a link; the evidence does not quantify identification accuracy',
+           'does not carry over to the burn-sale path used here',
+           'The operator could still withhold orders, attribute an order to another Provider, or hand out an address that is not yours'),
+    'ja': ('payer のアドレス、金額、token、注文ごとのアドレス、settle トランザクションの時刻。',
+           'Coordinator 運用者、hosted testnet',
+           '保持するのは各 Provider の POS key だけ',
+           'トランザクションを送らず、使うこともできません。seed も view key も持ちません。',
+           'standalone facilitator 運用者、self-run',
+           'merchant と broadcaster の鍵を持ち',
+           'zERC20 v2 SDK の設計上の性質です。この性質は独立に定量評価されておらず、相関による推測は可能です。',
+           '公開 withdraw は公開',
+           '関連を示唆し得ます。根拠は識別精度を定量化していません。',
+           '金額の秘匿性は引き継がれません',
+           '運用者は注文を握りつぶす、別の Provider の注文として扱う、あなたのものではないアドレスを渡す'),
+}
+# Words that make a statement about the link between an order payment and the merchant's funds, or about what the
+# public chain reveals less of. A section that uses one carries the short disclosure and a link to "Who sees what".
+CLAIM_WORDS = {
+    'en': ('direct on-chain link', 'directly linked', 'shielded funds', 'harder to tell', 'less exposed'),
+    'ja': ('結び付', 'shielded funds', 'シールドされた資金', '辿りにくく', '晒されにくく'),
+}
+PUBLIC_PHRASES = {
+    'en': ('The payments themselves stay public', 'Each payment stays public'),
+    'ja': ('支払いそのものは公開のまま',),
+}
+ROUTER_STATEMENTS = {
+    'en': ('One capped demonstration route, as the deployment records describe it. Testnet only.',
+           'It is one capped demonstration route on a testnet, not a general integration.',
+           'Nothing on this page establishes privacy properties for purchases made through the Router',
+           'no further integration or roadmap promise is made',
+           'enabled on 2026-11-21', 'On that route'),
+    'ja': ('配備記録にある、上限つきの実証用 route 1 本です。testnet のみ。',
+           '一般的な統合ではありません。',
+           'Router 経由の購入の秘匿性について、このページは何も示しません。',
+           'これ以上の統合や予定の約束はしません',
+           '2026-11-21 に有効化', 'この route では'),
+}
+TREE_MARKERS = {
+    'en': ('Configuration: hosted testnet (since 2026-11-09)', 'the source repository is not', 'Is it anonymous?',
+           'Can I use it in production?', 'What do my customers need?', 'design partners',
+           'Testnet registration requests go to the same address'),
+    'ja': ('構成: hosted testnet（2026-11-09 以降）', 'ソースの repository は公開していません', '匿名ですか？', '本番で使えますか？',
+           '顧客側で何が必要ですか？', '設計パートナー', 'テストネット登録の相談も同じ宛先'),
+}
+
+
+# Elements whose text a browser never shows, or shows only without scripting. None may sit inside a language tree,
+# so that a required sentence cannot be present for the checks and absent for the visitor.
+NOT_RENDERED = ('template', 'script', 'style', 'noscript', 'head', 'title', 'datalist', 'dialog')
+
+
+def flat(text):
+    return ' '.join(text.split())
+
+
 def check_root(page, source):
-    for required in ('top', 'problem', 'how-it-works', 'parts', 'purchase', 'visibility', 'providers', 'status', 'router-relation', 'faq', 'contact'):
+    for required in ROOT_IDS:
         assert required in page.ids, f'Missing EN id: {required}'
         assert required + '-ja' in page.ids, f'Missing JA id: {required}-ja'
     for gone in ('history', 'history-ja', 'protocol', 'protocol-ja'):
         assert gone not in page.ids, f'V1 id must be removed: {gone}'
-    en = require_links(page, 'en', '')
-    ja = require_links(page, 'ja', '-ja')
-    h1 = {lang: ' '.join(n['text'].split()) for lang, group in (('en', en), ('ja', ja)) for n in group if n['tag'] == 'h1'}
-    assert h1['en'] == 'Your x402 customers keep paying the same way. The public chain stops showing a stream of payments into your address.', h1['en']
-    assert h1['ja'] == '顧客の x402 の支払い方は変わらない。公開チェーンに、あなたのアドレスへの入金の列が残らなくなる。', h1['ja']
-    lede = {lang: ' '.join(n['text'].split()) for lang, group in (('en', en), ('ja', ja)) for n in group if 'hero-lede' in n['attrs'].get('class', '')}
-    for marker in ('unmodified official x402 client', 'zUSDC (wrapped USDC)', 'different receiving address instead of one fixed payTo',
-                   'Payer, amount, token and transaction time stay public', 'not been independently quantified', 'correlation remains possible'):
-        assert marker in lede['en'], f'EN subline qualifier missing: {marker}'
-    for marker in ('無改造の公式 x402 クライアント', 'zUSDC（wrap した USDC）', '注文ごとに異なる受取アドレス',
-                   'payer・金額・token・取引時刻は公開のまま', '独立に定量評価されておらず', '相関による推測は可能'):
-        assert marker in lede['ja'], f'JA subline qualifier missing: {marker}'
-    text = {'en': page.ids['en']['text'], 'ja': page.ids['ja']['text']}
-    for marker in ('Configuration: hosted testnet (since 2026-11-09)', 'Hosted testnet (since 2026-11-09)', 'Coordinator operator, hosted testnet', 'Standalone facilitator operator, self-run',
-                   'SubEtha Coordinator (holds your POS key only; sends no transaction)', 'that relay was removed',
-                   'One capped demonstration route, as the deployment records describe it. Testnet only.',
-                   'It is one capped demonstration route on a testnet, not a general integration.',
-                   'Nothing on this page establishes privacy properties for purchases made through the Router',
-                   'no further integration or roadmap promise is made',
-                   'is installed from the npm registry at exactly those versions',
-                   'The three versions carry no npm provenance attestation; every copy is checked against the integrity values',
-                   'the source repository is not',
-                   'Is it anonymous?', 'Can I use it in production?', 'How is this different from the Router?', 'Is the source public?',
-                   'What do my customers need?', 'design partners', 'delegated x402 facilitator', 'Testnet registration requests go to the same address'):
-        assert marker in text['en'], f'Missing EN marker: {marker}'
-    for marker in ('構成: hosted testnet（2026-11-09 以降）', 'Hosted testnet（2026-11-09 以降）', 'Coordinator 運用者、hosted testnet', 'standalone facilitator 運用者、self-run',
-                   'SubEtha Coordinator（あなたの POS key のみ保持。トランザクションを送らない）', 'この中継は取り除かれ',
-                   '配備記録にある、上限つきの実証用 route 1 本です。testnet のみ。', '一般的な統合ではありません。',
-                   'Router 経由の購入の秘匿性について、このページは何も示しません。', 'これ以上の統合や予定の約束はしません',
-                   'npm レジストリからこのとおりの版で入れます', '3 つの版に npm の provenance 証明は付いていません。どの写しも、登録ガイドにある integrity 値と照合します。',
-                   'ソースの repository は公開していません',
-                   '匿名ですか？', '本番で使えますか？', 'Router と何が違いますか？', 'ソースは公開ですか？', '顧客側で何が必要ですか？',
-                   '設計パートナー', '委任先の x402 facilitator', 'テストネット登録の相談も同じ宛先'):
-        assert marker in text['ja'], f'Missing JA marker: {marker}'
-    flat = source + '\n' + text['en'] + '\n' + text['ja']
+    for lang, suffix in (('en', ''), ('ja', '-ja')):
+        nodes = require_links(page, lang, suffix)
+        tree = page.ids[lang]
+        in_tree = [n for n in page.nodes if tree in n['ancestors']]
+        # What the checks below read as text is what a visitor is shown: no element of a tree is hidden in the markup.
+        for n in in_tree + [tree]:
+            assert n['tag'] not in NOT_RENDERED, f'{lang}: a <{n["tag"]}> element inside the page (its text is never shown)'
+            assert 'hidden' not in n['attrs'], f'{lang}: a hidden element inside the page ({n["tag"]})'
+            assert 'display' not in n['attrs'].get('style', '').lower(), f'{lang}: an inline display style inside the page ({n["tag"]})'
+        h1 = [flat(n['text']) for n in nodes if n['tag'] == 'h1']
+        assert h1 == [HEADLINE[lang]], f'{lang}: the headline must be exactly "{HEADLINE[lang]}", found {h1}'
+        sections = [n for n in in_tree if n['tag'] == 'section']
+        heroes = [n for n in sections if 'hero' in n['attrs'].get('class', '').split()]
+        assert len(heroes) == 1, f'{lang}: expected one hero section'
+        hero = heroes[0]
+        ledes = [n for n in in_tree if 'hero-lede' in n['attrs'].get('class', '').split()]
+        assert len(ledes) == 1 and hero in ledes[0]['ancestors'], f'{lang}: expected one hero subline inside the hero'
+        lede = flat(ledes[0]['text'])
+        for marker in LEDE_QUALIFIERS[lang]:
+            assert marker in lede, f'{lang.upper()} subline qualifier missing: {marker}'
+        # G3: the hero itself says that the payments stay public, and links the limits
+        publics = [n for n in in_tree if 'hero-public' in n['attrs'].get('class', '').split()]
+        assert len(publics) == 1 and hero in publics[0]['ancestors'], f'{lang}: the hero public line is missing'
+        assert PUBLIC_LINE[lang] in flat(publics[0]['text']), f'{lang}: the hero public line must say: {PUBLIC_LINE[lang]}'
+        assert any(n['tag'] == 'a' and n['attrs'].get('href') == '#visibility' + suffix and n['text'].strip() and publics[0] in n['ancestors']
+                   for n in in_tree), f'{lang}: the hero public line must link #visibility{suffix}'
+        # G4: the limits in full, inside "Who sees what"
+        visibility = page.ids['visibility' + suffix]
+        assert visibility['tag'] == 'section' and visibility in sections, f'{lang}: #visibility{suffix} must be a section of this tree'
+        vtext = flat(visibility['text'])
+        for statement in VISIBILITY_STATEMENTS[lang]:
+            assert statement in vtext, f'Missing {lang.upper()} visibility statement: {statement}'
+        for row in (n for n in in_tree if 'vis-row' in n['attrs'].get('class', '').split()):
+            assert visibility in row['ancestors'], f'{lang}: a visibility row outside "Who sees what"'
+            assert not ('hosted testnet' in row['text'] and 'self-run' in row['text']), f'{lang}: one row must not mix the hosted testnet and the self-run configuration'
+        # G5: every other section that speaks about the link carries the short disclosure and the link to the limits
+        for section in sections:
+            if section is visibility:
+                continue
+            stext = flat(section['text'])
+            name = section['attrs'].get('id') or 'hero'
+            if any(word in stext for word in CLAIM_WORDS[lang]):
+                assert any(phrase in stext for phrase in PUBLIC_PHRASES[lang]), \
+                    f'{lang} {name}: a statement about linking needs the public-payment line in the same section'
+                assert any(n['tag'] == 'a' and n['attrs'].get('href') == '#visibility' + suffix and n['text'].strip() and section in n['ancestors']
+                           for n in in_tree), f'{lang} {name}: a statement about linking needs a link to #visibility{suffix} in the same section'
+        for chrome in (n for n in in_tree if n['tag'] in ('header', 'footer')):
+            assert not any(word in flat(chrome['text']) for word in CLAIM_WORDS[lang]), f'{lang}: the header or footer makes a statement about linking'
+        # G10: the Router note keeps its scope, inside its own block
+        router = flat(page.ids['router-relation' + suffix]['text'])
+        for statement in ROUTER_STATEMENTS[lang]:
+            assert statement in router, f'Missing {lang.upper()} Router statement: {statement}'
+        text = flat(tree['text'])
+        for marker in TREE_MARKERS[lang]:
+            assert marker in text, f'Missing {lang.upper()} marker: {marker}'
+        # G11: package availability is not stated here at all; versions and integrity values are in the Docs
+        assert not re.search(r'\bnpm\b', text, re.I), f'{lang}: the page must not mention npm (package statements live in the Docs)'
+    flat_source = source + '\n' + page.ids['en']['text'] + '\n' + page.ids['ja']['text']
     for pattern in (r'Poseidon', r'\bpermit\b', r'payment[- ]history', r'participant-scoped', r'proof-gated', r'\btreasury\b',
                     r'fail-closed', r'\baccepted\b', r'\bfinalized\b', r'web-demo', r'Demo preview', r'guided (?:browser|web) demo',
                     r'reference/payment-history', r'git\s+clone', r'\bclone\b', r'read\s+(?:the\s+)?code', r'コードを見る', r'クローン',
                     r'Agent Payment Intelligence Firewall', r'local reference implementation'):
-        assert not re.search(pattern, flat, re.I), f'V1 wording must not remain: {pattern}'
+        assert not re.search(pattern, flat_source, re.I), f'V1 wording must not remain: {pattern}'
     assert 'docs.subethalabs.com/"' not in source, 'Docs links must point at the v2 track'
     for node in page.nodes:
         if node['tag'] == 'img':
@@ -470,8 +580,9 @@ def check_pages(inventory):
 
 def run_contract_fixtures():
     """tests/contract/mutations.json: each entry changes one thing in the real index.html and names the failure the
-    page contract must then report. The unmutated page must pass, every `find` must still be on the page (a stale
-    fixture fails), and every mutation must fail with its expected message. Nothing is written to disk."""
+    page contract must then report. The unmutated page must pass, every `find` must be on the page exactly once (a
+    stale or ambiguous fixture fails), and every mutation must fail with its expected message. Nothing is written
+    to disk."""
     source = (ROOT / 'index.html').read_text(encoding='utf-8')
     check_page_source('index.html', source)
     spec = json.loads((ROOT / 'tests/contract/mutations.json').read_text(encoding='utf-8'))
@@ -479,12 +590,15 @@ def run_contract_fixtures():
     assert cases, 'no contract fixtures'
     names = set()
     for case in cases:
-        name, find, replace, expect = case['name'], case['find'], case['replace'], case['expect']
+        name, expect = case['name'], case['expect']
         assert name not in names, f'duplicate contract fixture: {name}'
         names.add(name)
-        count = case.get('count', 1)
-        assert source.count(find) >= 1, f'{name}: the text to change is no longer on the page: {find[:80]!r}'
-        mutated = source.replace(find, replace) if count == 'all' else source.replace(find, replace, 1)
+        # one edit (find/replace) or several (edits: [[find, replace], ...]); each find must occur exactly once
+        edits = case['edits'] if 'edits' in case else [[case['find'], case['replace']]]
+        mutated = source
+        for find, replace in edits:
+            assert source.count(find) == 1, f'{name}: the text to change must be on the page exactly once ({source.count(find)}): {find[:80]!r}'
+            mutated = mutated.replace(find, replace)
         assert mutated != source, f'{name}: the mutation changes nothing'
         try:
             check_page_source('index.html', mutated)
@@ -983,7 +1097,8 @@ def main():
     print('ARCHIVE_REDIRECT_CONFIG_OK exact expected rule set; every tracked non-site file is redirected to / (302); deployed behaviour not tested')
     print(f'PUBLIC_FILES_OK robots.txt (allow all, Sitemap line), sitemap.xml ({len(SITEMAP_URLS)} URLs), 404.html (noindex, root-absolute references), '
           f'.well-known/security.txt (RFC 9116 fields; Expires in {SECURITY_DAYS_LEFT} days)')
-    print('ROOT_CONTRACT_OK v2 ids, headline, subline qualifiers, configuration captions, Docs v2 links, no V1 wording')
+    print('ROOT_CONTRACT_OK v2 ids, headline, subline qualifiers, the hero public line and its link, the limits in "Who sees what", '
+          'the disclosure next to every statement about linking, the Router note, Docs v2 links, no npm statement, no V1 wording')
 
 
 if __name__ == '__main__':

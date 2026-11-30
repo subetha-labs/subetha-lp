@@ -59,8 +59,8 @@ jobs:
 
       - name: Validate the page size budgets (offline)
         run: |
-          # Fixtures only for now: the page itself is checked from the commit that shortens it.
           python3 -B scripts/check-budget.py --fixtures
+          python3 -B scripts/check-budget.py
 
       - name: Validate Router wallet-free onboarding (offline)
         run: python3 scripts/check-router.py
