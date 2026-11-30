@@ -3,7 +3,7 @@
 
     python3 -B scripts/check-private-source-links.py            # served inventory, mandatory files, public-file contract
     python3 -B scripts/check-private-source-links.py --repo     # D3/D4 over every tracked text file
-    python3 -B scripts/check-private-source-links.py --fixtures # self-test: site-root boundary, public-file contracts, tests/output/fail-*
+    python3 -B scripts/check-private-source-links.py --fixtures # self-test: site-root boundary, public-file contracts, tests/contract, tests/output/fail-*
     python3 -B scripts/check-private-source-links.py --list     # URLs, commands, amounts and NAME= tokens for review
 
 Known hosted hostnames, paths, path templates, credential names and runbook script names are matched by SHA-256
@@ -14,6 +14,7 @@ import argparse
 import base64
 import hashlib
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -448,17 +449,53 @@ def check_root(page, source):
             assert node['attrs'].get('src', '').startswith('assets/brand/'), f'Unexpected image: {node["attrs"].get("src")}'
 
 
+def check_page_source(name, source):
+    """The page-level checks on one HTML source: well-formed, anchors resolve, and (index.html) the v2 page contract.
+    Takes the source as text so that the contract fixtures can run it on mutated copies of the page."""
+    page = Page(source)
+    for node in page.nodes:
+        href = node['attrs'].get('href', '')
+        if href.startswith('#'):
+            assert unquote(href[1:]) in page.ids, f'{name}: broken anchor {href}'
+    if name == 'index.html':
+        check_root(page, source)
+
+
 def check_pages(inventory):
     for name in inventory:
         if not name.endswith('.html'):
             continue
-        page = Page((ROOT / name).read_text(encoding='utf-8'))
-        for node in page.nodes:
-            href = node['attrs'].get('href', '')
-            if href.startswith('#'):
-                assert unquote(href[1:]) in page.ids, f'{name}: broken anchor {href}'
-        if name == 'index.html':
-            check_root(page, (ROOT / name).read_text(encoding='utf-8'))
+        check_page_source(name, (ROOT / name).read_text(encoding='utf-8'))
+
+
+def run_contract_fixtures():
+    """tests/contract/mutations.json: each entry changes one thing in the real index.html and names the failure the
+    page contract must then report. The unmutated page must pass, every `find` must still be on the page (a stale
+    fixture fails), and every mutation must fail with its expected message. Nothing is written to disk."""
+    source = (ROOT / 'index.html').read_text(encoding='utf-8')
+    check_page_source('index.html', source)
+    spec = json.loads((ROOT / 'tests/contract/mutations.json').read_text(encoding='utf-8'))
+    cases = spec['mutations']
+    assert cases, 'no contract fixtures'
+    names = set()
+    for case in cases:
+        name, find, replace, expect = case['name'], case['find'], case['replace'], case['expect']
+        assert name not in names, f'duplicate contract fixture: {name}'
+        names.add(name)
+        count = case.get('count', 1)
+        assert source.count(find) >= 1, f'{name}: the text to change is no longer on the page: {find[:80]!r}'
+        mutated = source.replace(find, replace) if count == 'all' else source.replace(find, replace, 1)
+        assert mutated != source, f'{name}: the mutation changes nothing'
+        try:
+            check_page_source('index.html', mutated)
+        except AssertionError as error:
+            assert expect in str(error), f'{name}: expected "{expect}", got "{error}"'
+        else:
+            raise AssertionError(f'{name}: the page contract accepted a page it must reject')
+        print(f'CONTRACT_FIXTURE_OK {name}')
+    for required in spec.get('required', []):
+        assert required in names, f'missing contract fixture: {required}'
+    print(f'CONTRACT_FIXTURES_OK {len(cases)} mutations of index.html, each rejected with its expected message')
 
 
 def check_robots(text):
@@ -843,6 +880,7 @@ def run_repo():
 
 def run_fixtures():
     run_public_file_fixtures()
+    run_contract_fixtures()
     directory = ROOT / 'tests/output'
     cases = sorted(p for p in directory.iterdir() if p.name.startswith('fail-') and p.suffix == '.b64')
     assert cases, 'no output fixtures'

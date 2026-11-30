@@ -1,0 +1,51 @@
+{
+ "note": "Mutations of index.html for the v2 page contract (scripts/check-private-source-links.py, check_root). Each entry replaces `find` with `replace` (first occurrence; all occurrences when count is \"all\") and names a substring of the assertion the contract must raise.",
+ "required": [
+  "headline-en",
+  "headline-ja",
+  "lede-qualifier-en",
+  "lede-qualifier-ja",
+  "id-visibility",
+  "marker-configuration-en"
+ ],
+ "mutations": [
+  {
+   "name": "headline-en",
+   "find": "Your x402 customers keep paying the same way.",
+   "replace": "Your x402 customers keep paying as before.",
+   "count": "all",
+   "expect": "Your x402 customers keep paying as before."
+  },
+  {
+   "name": "headline-ja",
+   "find": "顧客の x402 の支払い方は変わらない。",
+   "replace": "顧客の支払い方は同じ。",
+   "count": "all",
+   "expect": "顧客の支払い方は同じ。"
+  },
+  {
+   "name": "lede-qualifier-en",
+   "find": "this property has not been independently quantified, and correlation remains possible.",
+   "replace": "this property is described in the Docs.",
+   "expect": "EN subline qualifier missing: not been independently quantified"
+  },
+  {
+   "name": "lede-qualifier-ja",
+   "find": "この性質は独立に定量評価されておらず、相関による推測は可能。",
+   "replace": "詳しくは Docs にあります。",
+   "expect": "JA subline qualifier missing: 独立に定量評価されておらず"
+  },
+  {
+   "name": "id-visibility",
+   "find": "id=\"visibility\"",
+   "replace": "id=\"who\"",
+   "expect": "broken anchor #visibility"
+  },
+  {
+   "name": "marker-configuration-en",
+   "find": "Configuration: hosted testnet (since 2026-11-09)",
+   "replace": "Configuration: hosted testnet",
+   "expect": "Missing EN marker: Configuration: hosted testnet (since 2026-11-09)"
+  }
+ ]
+}
