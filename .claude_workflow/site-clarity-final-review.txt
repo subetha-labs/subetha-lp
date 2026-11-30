@@ -1,0 +1,31 @@
+Codex CLI, model gpt-6-astra, sandbox read-only, 2026-12-01. Final review of branch docs/site-clarity-20261201 (landing page). Final messages only (tool logs omitted). Task-level reviews: L0+L1 LGTM in round 5, L2 LGTM, L3 LGTM in round 2.
+
+===== Round 1 (NOT LGTM) =====
+- **BLOCKER — `assets/mobile.css:99`:** `.ledger-foot` is also used by `router/index.html:93` and `:206`. Because the shared stylesheet loads after Router’s inline CSS, this changes its mobile padding from 14px to 12px. This violates the explicit Router preservation requirement and contradicts the comment at line 94. Move this rule into `index.html` or use a landing-page-only class.
+
+- **SHOULD — `README.md:49`, `DESIGN_NOTES.md:48`:** The new rules prohibit package versions/all package statements, but both FAQ translations intentionally retain `@x402/express` 2.28.0 and Node 22.12. Narrow the prohibition to SubEtha package distribution/version/provenance details, explicitly preserving the documented integration requirements. README should also acknowledge the two permitted dates.
+
+Otherwise, the reviewed implementation matches L1–L11/C1–C7 within the recorded owner decisions and execution changes. EN/JA content and destinations align; budgets pass at **1,455 EN words / 4,706 JA characters**. No additional guard weakening or public-repository disclosure was found. Git confirms no changes under `router/` or `assets/brand/`, though the shared CSS affects Router as noted above.
+
+The plan, README and DESIGN_NOTES state Docs-first release order. **The PR description must lead with:** do not merge/deploy this landing page until the owner merges and deploys the separate Docs PR, then verifies all 11 linked URL/anchor combinations in production. Local build checks do not satisfy that release gate.
+
+Checks passed: page/public-file contracts and fixtures, repository safety scan, claims and fixtures, budgets and fixtures, Router/mobile static checks, and HTML markers. The default Python’s Expat failure was bypassed using system Python. Mobile-scope and browser checks were not rerun; recorded browser measurements are not independent verification.
+
+Reviewed the branch changes and both staged documents. An unstaged `index.html` modification appeared during review and is excluded from this verdict.
+
+NOT LGTM
+
+===== Round 2 (LGTM) =====
+No BLOCKER or SHOULD findings. All three staged fixes are confirmed:
+
+- `.ledger-foot` is scoped locally; added mobile CSS classes do not occur in Router.
+- README and DESIGN_NOTES preserve FAQ integration requirements and clarify distribution restrictions and permitted dates.
+- JA has zero reveal attributes; the EN tree is unchanged.
+
+The landing-page requirements, EN/JA parity, budgets and G1–G14 match the approved design and recorded deviations. Router and brand assets are unchanged. No public-repository safety issue found.
+
+Checks passed: contract (83 mutations), budgets (1,455 EN words / 4,706 JA characters), claims, Router, mobile layout, repository scan and CI HTML checks. Mobile-scope and browser checks were not rerun.
+
+Plan, README and DESIGN_NOTES state the release order. The PR description must lead with: **Do not merge this LP until the owner merges and deploys the separate Docs PR, then verifies all 11 production URL/anchor destinations.** Production acceptance remains pending.
+
+LGTM

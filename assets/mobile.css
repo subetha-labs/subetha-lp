@@ -96,7 +96,6 @@ summary:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
   .hero-public{font-size:16px;line-height:1.6;margin-bottom:20px}
   .hero-public a{white-space:normal}
   .ledger-row{line-height:1.6}
-  .ledger-foot{padding-top:12px}
   .vis-row{padding:18px 0}
   .vis-row h3{font-size:18px}
   .vis-row p,.cards p,.aside p,.after-note{font-size:16px;line-height:1.65}

@@ -1,6 +1,7 @@
 # 公式ページの整理 — 設計（2026-12-01）
 
-状態: r3。Codex のレビュー: r1（`site-clarity-design-review-r1.txt`）は NOT LGTM（BLOCKER 4 件）、r2（`-r2.txt`）は LGTM。
+状態: r3 と、実行で決めた変更（6a 節のあと、7 節）。実行後のブランチ全体の Codex の最終レビューは 2 回目で LGTM
+（`site-clarity-final-review.txt`）。設計の Codex のレビュー: r1（`site-clarity-design-review-r1.txt`）は NOT LGTM（BLOCKER 4 件）、r2（`-r2.txt`）は LGTM。
 r3 は r2 の数の誤り 1 件を直した版で、r3 そのものの再レビューは受けていない。オーナーが 2026-12-01 に承認（確認点 P1〜P9 はすべて案どおり）。要件定義は `site-clarity-requirements-20261201.md`（r3、オーナー承認済み）。
 対象: `index.html`（EN と JA）、検査のスクリプト、`README.md`、`DESIGN_NOTES.md`。`router/` は変えない。
 Docs 側の設計は `subetha-labs/docs` の `.claude_workflow/site-clarity-docs-design-20261201.md`。
@@ -494,6 +495,10 @@ faq 779、contact 138。JA の上限は、6 節の表の値のままで足りた
   意図して隠す書き手までは防がない。
 - フッタのリンクの狭い画面用の調整は、`/router/` に影響しないように、共有の `assets/mobile.css` ではなく
   `index.html` の `<style>` に置いた。`assets/mobile.css` に足したのは、公式ページだけが使うクラスの規則。
+- 表示のアニメーション（`data-reveal`）は、変更前と同じく EN の木だけに付ける。組み立ての途中で JA にも付けていたが、
+  JA で開いた直後に内容が薄いまま残る場合があったので外した（最終レビューの前のブラウザの確認で見つけた）。
+- 狭い画面用の図の余白（`.ledger-foot`）は、`/router/` も同じクラスを使うので、`index.html` の `<style>` に
+  `.ledgers .ledger-foot` として置いた（最終レビューの指摘）。
 - 確かめていないもの: コピーのボタン（処理は変えていない）、reduced-motion（CSS は変えていない）、
   実機の Safari と Firefox（アプリのブラウザだけで確かめた）。
 
