@@ -1,0 +1,23 @@
+Codex CLI, model gpt-6-astra, sandbox read-only, 2026-12-01. Review of the two task breakdowns r1. Final message only (tool log omitted).
+
+- **BLOCKER — B D2–D5: commits cannot remain green.** D2–D4 add `#review-record` links, but D5 creates those anchors; D1’s link checker will reject them. D3/D4 also enforce budgets before records are excluded: removing entire moved sections leaves **2,125 words** in Providers and **4,510** in register, before adding stubs, exceeding 2,000/4,300. **Fix:** move D5’s record wrapping before D2; retain assertions requiring all six new pages after D4.
+
+- **SHOULD — B D2–D4: the move check is underspecified.** Whole-paragraph matching cannot reliably account for sentence-sized stubs, existing duplicates, approved entry-list replacements, or tables/code/figures. Ignoring every link destination can conceal incorrect rewrites. **Fix:** define block parsing, whitespace normalization, occurrence counts, an explicit source-to-destination map, and exact permitted additions/deletions. Compare code and figure markup intact; validate rewritten links separately. Preserve the checker and results as ignored workflow evidence.
+
+- **SHOULD — B D6: scope and replacement text differ from the design.** P9 specifies adding the sentence in Providers; updating Status and register additionally exceeds that scope. Providers and Status contain the quoted old sentence, but register says “No official status is granted for any zERC20 component.” Replacing only those sentences need not remove surrounding licence qualifications. **Fix:** restrict D6 to Providers or amend the design; identify exact replacement boundaries and explicitly preserve the own-licences, hosted-service Terms, and production-permission qualifications.
+
+- **SHOULD — B D2–D8: make remaining coverage explicit.** Assign checks for new-page frontmatter/source inheritance—including both sources for `how-it-works`—the run page’s prerequisites/outcome and step marker, and generated-output/canonical/sitemap coverage for **all six** new pages. D2 currently explicitly checks generated outputs for only four.
+
+- **SHOULD — A/B workflow rules: complete the verification contract.** Add Docs’ required pre-run status/worktree inspection, complete-artifact reread, and writer release before review. A’s “CI-equivalent” command list omits the credential scan; B’s three local commands omit the separate CI drift probe. **Fix:** distinguish local checks from remote CI gates and require all actual CI jobs before completion.
+
+- **SHOULD — B D0/D8: record installation and staging boundaries.** Frozen installation is appropriate, but explicitly use the CI Node/pnpm versions, verify the lockfile remains unchanged, and exclude generated outputs, `.astro/`, dependencies, and ignored workflow evidence from commits/pushes. Preserve task-branch-only push at D8 and owner-only merge/deploy.
+
+- **NIT — A L1/L5:** require an **exact-limit passing fixture**, as designed. Replace “26 ids” with an explicit inventory: 24 section/main targets including `start`/`start-ja`; the additional `en`/`ja` wrapper IDs need separate treatment if tested.
+
+Otherwise, A’s sections 1–7a, G1–G14, script change and acceptance gates are assigned. L1/L2 can precede page changes; L3 correctly couples page and contract. B’s D2 couples sidebar/privacy/ordering changes correctly, and D4’s T1–T3 changes plus retained safety sentence support unchanged source/dist safety assertions.
+
+The release order is sound: merging LP first risks missing new Docs routes; Docs stubs point within Docs and do not require the new LP.
+
+Reviewed both task/design pairs, repository rules, relevant tests and current content. No files changed; CI/builds were not run.
+
+NOT LGTM

@@ -1,7 +1,7 @@
 # 公式ページの整理 — 設計（2026-12-01）
 
 状態: r3。Codex のレビュー: r1（`site-clarity-design-review-r1.txt`）は NOT LGTM（BLOCKER 4 件）、r2（`-r2.txt`）は LGTM。
-r3 は r2 の数の誤り 1 件を直した版で、r3 そのものの再レビューは受けていない。オーナーの確認待ち。要件定義は `site-clarity-requirements-20261201.md`（r3、オーナー承認済み）。
+r3 は r2 の数の誤り 1 件を直した版で、r3 そのものの再レビューは受けていない。オーナーが 2026-12-01 に承認（確認点 P1〜P9 はすべて案どおり）。要件定義は `site-clarity-requirements-20261201.md`（r3、オーナー承認済み）。
 対象: `index.html`（EN と JA）、検査のスクリプト、`README.md`、`DESIGN_NOTES.md`。`router/` は変えない。
 Docs 側の設計は `subetha-labs/docs` の `.claude_workflow/site-clarity-docs-design-20261201.md`。
 
@@ -449,7 +449,7 @@ fixture: 上限を超える合成ページで落ちること、上限ちょう�
 | 主ボタンが最初の画面に入る | 幅 1,920px・高さ 958px の窓で、EN のボタンの下端は 1,066px（入らない）、JA は 895px（入る） | 1280×720 と 390×844 で、EN と JA とも、ボタンの下端が表示領域の中 | ヘッドレスブラウザでボタンの `getBoundingClientRect().bottom` を測る。見出しが短いことからは推定しない |
 | h1、説明文、ナビゲーション、FAQ の数、日付 | 20 語、61 語、7 と 9、7 問、23 個 | 14 語、40 語、5 と 5、5 問、2 種類 | `check-budget.py`（CI） |
 | 限界の扱い（L3） | — | G3・G4・G5 | `check-private-source-links.py` と fixture（CI） |
-| `#id` を直接開く（L10） | 先頭へ戻ってしまう | 24 個の id（EN 12、JA 12）と `start`、`start-ja` で、その要素が表示され、言語が合う | ヘッドレスブラウザで id ごとに開き、言語と、要素が表示領域にあることを見る |
+| `#id` を直接開く（L10） | 先頭へ戻ってしまう | 24 個の id（いまの必須の 22 個と `start`、`start-ja`）で、その要素が表示され、言語が合う | ヘッドレスブラウザで id ごとに開き、言語と、要素が表示領域にあることを見る |
 | Docs へのリンク | — | すべて 200 で、アンカーがある | Docs の preview に対して、次に本番に対して、リンクごとに取得して id を探す |
 | いまの検査 | 全部通る | 全部通る | 要件 7 節の一覧のコマンド |
 | ブラウザの確認 | — | 要件 7 節の項目 | `check-mobile-layout.py --browser`（幅 320〜1440、EN と JA）と目視 |

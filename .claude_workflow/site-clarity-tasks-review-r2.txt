@@ -1,0 +1,38 @@
+Codex CLI, model gpt-6-astra, sandbox read-only, 2026-12-01. Review of the two task breakdowns r2. Final message only (tool log omitted).
+
+Round-1 findings:
+
+- **BLOCKER — B D1–D5: RESOLVED.** D2 now creates review-record anchors and excludes records from counted prose before any split; real-page budgets enter `pnpm check` only at D8.
+- **SHOULD — B D3–D5, move check: PARTLY.** Parsing, mapping, occurrence checks and explicit link substitutions are specified, but duplicate handling and normalization still need clarification below.
+- **SHOULD — B D7, P9 scope: RESOLVED.** Only the Provider guide’s exact sentence changes; surrounding qualifications are explicitly preserved.
+- **SHOULD — B D3–D5, coverage: RESOLVED.** Source inheritance, run-page prerequisites/outcome/step marker, and all six generated-output checks are assigned.
+- **SHOULD — A/B workflow: RESOLVED.** Preflight inspection, full-file rereading, writer release, credential scanning and all remote CI jobs are now required.
+- **SHOULD — B D0/D9, installation/staging: RESOLVED.** Versions, frozen installation, unchanged lockfile, exclusions and task-branch-only push are explicit. The disclosed local Node patch differs from CI but satisfies `engines`.
+- **NIT — A L1/L5: RESOLVED.** Exact-limit fixtures and the explicit 24-target inventory replace the ambiguity.
+
+B’s commit sequence is now feasible. These are static assessments, not executed test results:
+
+| Task | Can local checks pass at that commit? |
+|---|---|
+| D1 | **Yes, conditional on the baseline link audit.** Anchors (a)–(c), budget fixtures, check/build/schema fixtures can pass. The manual real-page budget run intentionally fails; it is not a commit gate. |
+| D2 | **Yes.** Seven record containers supply future targets; added assertions check their uniqueness, closure and record containment. No real-page budget gate yet. |
+| D3 | **Yes.** Four pages and their record links exist together; sidebar/privacy/order changes are coupled. Manual limits apply to `/` ≤600, `/v2/` ≤1,200, and the four new pages plus start-here ≤2,000. Unsplit Providers/register must not be required to pass yet. |
+| D4 | **Yes.** Settlement joins the new-page assertions. Round 1’s **2,125** remaining Provider words become **1,772** after excluding its 353-word record, leaving 228 words for retained headings/stubs before the 2,000 limit. Settlement must independently pass 2,000. |
+| D5 | **Yes.** T1–T3 move with the content; anchors now require all six pages. Round 1’s **4,510** remaining register words fall to **3,593** excluding the design’s 917-word record—or **3,544** including its 49-word historical preface in the wrapper. Both leave room below 4,300; run must pass 2,000. |
+| D6 | **Yes.** Existing assertions remain applicable; any added introduction is checked normally. |
+| D7 | **Yes.** The sentence substitution preserves the production-permission qualification and exception; no anchor/schema dependency changes. |
+| D8 | **Yes, subject to final measurements.** All splits and exclusions now exist, so enabling the complete real-page budget gate is correctly ordered. It also catches additions from D6/D7. |
+
+Remaining findings:
+
+- **SHOULD — B D3–D5, move-check accounting.** The new rules do not fully reconcile exact occurrence counts with retained headings, sentence-sized stubs and pre-existing duplicates. For example, the Names paragraph already occurs verbatim in both `/v2/` and start-here; the design intentionally consolidates it, but the deletion allowance lists only entry-list replacement and P9. **Fix:** explicitly map both existing occurrences to the retained copy, whitelist that consolidation, and record expected per-page multiplicities for retained headings and stub excerpts. Treat these as explicit exceptions to the general block rules.
+
+- **SHOULD — B D3–D5, normalization.** Collapsing all whitespace conflicts with comparing code and figure markup intact; it can hide changes inside code strings or whitespace-sensitive examples. **Fix:** normalize ordinary prose only; compare fenced code and figure blocks byte-for-byte, allowing only explicitly mapped link substitutions. This is a new weakness in the revised specification.
+
+The link-rewrite approach is substantially improved: destinations are retained in comparisons, and only listed substitutions are permitted. It therefore avoids the earlier blanket destination-masking problem. Require the frozen table to be reviewed against the section mapping: an existing destination alone does not prove that it is the correct destination.
+
+For **B D7**, the current Provider page contains this verbatim: “The repository grants no official status for any zERC20 component.” The specified replacement preserves every surrounding qualification, including Apache-2.0 for SubEtha-authored code, SDK terms and component licences, hosted-service Terms, unestablished production-use permission, and testnet design-partner framing.
+
+No additional revision-introduced problem found in A. Reviewed both task/design pairs, the round-1 report and relevant current Docs sources/tests. No files changed; builds/tests were not run.
+
+LGTM
