@@ -1,0 +1,55 @@
+Codex CLI, model gpt-6-astra, sandbox read-only, 2026-12-01. Review of the two design drafts r2 and the ledger. Final message only (tool log omitted).
+
+No remaining BLOCKER. The revised designs address the four round-1 blockers; the following SHOULD items need correction during taskization.
+
+| Round-1 finding | Status | Reason |
+|---|---|---|
+| SHOULD — requirements coverage | PARTLY | Deviations and requirement mappings are explicit; the required 1280×800 baseline remains deferred. |
+| SHOULD — budgets and browser acceptance | PARTLY | Acceptance gates are explicit, but baseline measurement and corrected Docs calculations remain outstanding. |
+| BLOCKER — Docs budget metric | RESOLVED | P8 explicitly requests the change, shows both metrics and supplies a fallback; fallback corrections are noted below. |
+| SHOULD — fixed-payTo figure | RESOLVED | Both languages now explicitly condition collection at one address on fixed `payTo`. |
+| BLOCKER — G2–G5/G8 replacements | RESOLVED | Required assertions, section boundaries, language-specific links and negative fixtures are specified. |
+| SHOULD — remaining guards/CI | RESOLVED | Private-source disclosure and retained assertions are explicit; contract fixtures run through the existing CI command. |
+| BLOCKER — llms ordering | RESOLVED | T9 replaces the obsolete positional assertion with ordering, grouping and uniqueness checks. |
+| BLOCKER — copied records/test wiring | RESOLVED | Records stay on their original pages; T6 explicitly runs during build and checks duplicate IDs. |
+| SHOULD — registration split/preservation | RESOLVED | Prerequisites, completion states, source inheritance, exception inventory and T4 diagnostic changes are specified. |
+| SHOULD — migration completeness | RESOLVED | C provides sentence-level reconciliation; A §7a assigns dispositions, including the proposed P9 transfer. |
+
+- **SHOULD — B §§5–6, contradictory acceptance test.** Section 5 gives new pages an unfolded provenance sentence and no `details.review-record`; §6 requires exactly one such element on **every** target page. The proposed implementation therefore fails its own test. **Fix:** require collapsed records on original pages and separately validate provenance links on new pages. For the page assembled from two sources, reference both original review records.
+
+- **SHOULD — B §§2, 6, budget arithmetic and fallback.** The registration review footer contains **917 words**, rather than approximately 860; the seven original review footers total **2,280 words before added headings/frontmatter**. Consequently, P8’s fallback `/v2/review-records/` exceeds the automatic 2,000-word cap. Registration’s projected 4,100-word body also shows that its excess is primarily retained guidance, not records. **Fix:** correct the explanation and counts, and explicitly budget or split the fallback records page. The primary projections are otherwise plausible estimates: Provider guidance retains 1,772 body words before additions; registration retains 3,593 before stubs, duplicated safety text and guidance.
+
+- **NIT — A §7a; B §§4, 7, counts.** Three ledger rows—F64, S64 and Q17—represent the one licence sentence proposed for transfer. That leaves **10**, not 12, unmatched rows not carried. B’s exception inventory totals **13**, not 12. **Fix:** distinguish unique wording from ledger rows and correct the totals.
+
+Ledger spot-check: **18 FOUND rows verified directly**, with no false FOUND in this sample:
+
+| C rows | Docs source and verified qualifier |
+|---|---|
+| W6, W9, W15 | `v2/providers.md`: failed settlement/release does not roll back effects; receipt checks; hosted record does not establish merchant spendability. |
+| P11, P18 | `v2/index.md`: seed/view key stay off the Provider server; Coordinator sends no transaction and cannot spend. |
+| F52, F61, F65 | `v2/providers.md`: no provenance attestation; authorized private-source access on request; no official-status grant. |
+| S21, S28, S36 | `v2/status.md`: per-order operator visibility; measurement is not a latency guarantee; one payment is not scale evidence. |
+| R3, R8, R27, R40, R42 | `v2/index.md`: dated facilitator use; outbound USDC from operator funds; no Router-side approval step; inbound settlement precedes upstream failure; non-delivery does not prove non-payment. |
+| Q5, Q6 | `v2/buyers.md`: authorization remains usable until `validBefore`; refusal/timeout is not revocation. |
+
+The “not carried” decisions do **not** remove a public limit requiring additional transfer: H4 remains in the LP FAQ; O1/Q1 correct configuration or naming; S44/S47 retain more precise limits; the remaining omissions concern review attribution or stronger historical assertions. Carrying the licence sentence under P9 appropriately preserves that disclosure.
+
+The changed EN/JA figure labels, Coordinator row, anonymous FAQ and Provider source sentence remain consistent with the current page. **None of the six marker-bound sentences changes.** An in-memory rendering of the proposed text with existing markers passed `check-claims.py`’s checking function.
+
+G5 walkthrough, for **both languages**:
+
+| Section | Trigger | Disclosure and same-language link |
+|---|---|---|
+| Hero, including figure | Yes | Both present |
+| Problem | Yes | Both present |
+| How it works | No | Not required |
+| Who sees what | Yes | Explicitly exempt |
+| Next steps, including Router | No | Not required |
+| FAQ | Yes | Both present |
+| Contact | No | Not required |
+
+The proposed header/footer labels contain no triggers. No unintended section triggers were found; actual link binding remains an implementation check.
+
+Reviewed A, B, C, approved requirements, round-1 findings, current LP/claims code and relevant Docs sources. No files changed; browser/build verification was not performed.
+
+LGTM

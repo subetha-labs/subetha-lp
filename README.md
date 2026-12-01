@@ -30,17 +30,24 @@ Open `http://127.0.0.1:4173/`.
 
 ## Page structure
 
-1. Hero — 見出し、必須 subline（全修飾語）、hosted testnet の公開台帳の読み方
-2. Problem (`#problem`) — 買い手側の利用の露出 / Provider 側の売上の露出（仮説と明記）
-3. How it works (`#how-it-works`) — 標準 x402 `exact` の 5 ステップ（hosted testnet 構成と明記）、配信のあと、構成図、部品の図と説明（`#parts`）、購入 1 件のシーケンス図と 9 手順（`#purchase`）
-4. Who sees what (`#visibility`) — 公開チェーン / 買い手 / Provider / 運用者（hosted と self-run は別行）/ 直接結び付かないもの / 公開 withdraw、相関、信頼境界
-5. For Providers (`#providers`) — 変わらないもの・変わるもの、hosted の配信リスク開示、必要なもの、登録の概要、ソースとライセンス、Docs `/v2/providers/`
-6. Status (`#status`) — 日付つきの repository の記録、検証の限界、計画、hosted が約束しないもの、パッケージとライセンス、Docs `/v2/status/`
-7. SubEtha and the Router (`#router-relation`) — 実証用の route 1 本での関係（日付つきの配備記録）、部品の図、シーケンス図と 10 手順、言っていないこと
-8. FAQ (`#faq`) — 匿名か、既存 x402 との両立、顧客側の要件、Router との違い、本番利用、ソース公開、「配信済み」の意味
-9. Contact (`#contact`) — コピー CTA、X、テストネット登録の相談
+ページは要点と入口だけを持ち、詳しい説明・手順・日付つきの記録は Docs に 1 か所だけ置きます（2026-12-01 の整理。`DESIGN_NOTES.md` の「Revision of 2026-12-01」）。
 
-JA ブロックの id は `-ja` 付き。
+1. Hero — 固定の見出しと説明文、「支払いそのものは公開のまま」の行（`#visibility` へのリンクつき）、主ボタン、状態の帯（`#status`。Docs `/v2/status/` へのリンク）、対比の図（固定の `payTo` と、注文ごとのアドレス）
+2. Problem (`#problem`) — 公開チェーンから読み取れる 2 つのこと、SubEtha v2 で何が変わるか（Provider 側は仮説と明記）
+3. How it works (`#how-it-works`) — 標準 x402 `exact` の 3 ステップ（hosted testnet 構成と明記）、Docs への入口（`#parts`、`#purchase`）
+4. Who sees what (`#visibility`) — 限界の全文。公開チェーン / 買い手 / Provider / 運用者（hosted と self-run は別行）/ 直接結び付かないもの / 公開 withdraw、相関、信頼境界
+5. Next steps (`#start`) — Provider（`#providers`。hosted の配信リスクの 1 文を含む）・買い手・評価者の入口、Router の囲み（`#router-relation`。実証用の route 1 本、限定の 4 文、日付）
+6. FAQ (`#faq`) — 匿名か、既存 x402 との両立、顧客側の要件、本番利用、「配信済み」の意味
+7. Contact (`#contact`) — コピー CTA、X、テストネット登録の相談
+
+JA ブロックの id は `-ja` 付き。`#id` つきの URL を開くと、その id がある言語に切り替わり、その場所が表示されます（保存された言語は変えません）。
+
+ページを直すときの決まり:
+
+- 見出しと説明文は固定です（`scripts/check-private-source-links.py` の `HEADLINE`、`LEDE_QUALIFIERS`）。変えるときは検査と `tests/contract/mutations.json` を一緒に直します。
+- 注文の支払いと提供者の資金の結び付きについて述べる節は、同じ節の中に「支払いは公開のまま」の一言と `#visibility` へのリンクを持ちます。限界の全文は Who sees what だけに置きます。
+- 節ごとの分量に上限があります（`scripts/check-budget.py`）。超えたら、細部を Docs の該当ページへ移します。日付つきの記録は書きません（残す日付は、構成の見出しの 2026-11-09 と Router の囲みの 2026-11-21 の 2 つだけ）。SubEtha のパッケージの配布・版・provenance についての記述と、npm という語も書きません（Docs にあります）。文書化された統合の要件（公式 `@x402/express` 2.28.0、Node 22.12 以上）は FAQ に残します。
+- ページの木の中に `hidden` 属性、インラインの `display` の指定、`template` や `noscript` などの表示されない要素を置きません（検査が読む文字と、見えている文字を同じにするため）。スタイルシートのクラスで隠した場合は検査では分からないので、しないでください。
 
 ## Verification
 
@@ -48,13 +55,15 @@ CI（`.github/workflows/validate.yml`）と同じ手順:
 
 ```bash
 python3 -B scripts/check-private-source-links.py            # 配信インベントリ、_redirects、v2 ページ契約、公開ファイル契約（404/robots/sitemap/security.txt）、D3 形状、D4 リンク
-python3 -B scripts/check-private-source-links.py --fixtures # 配信境界と公開ファイル契約の自己テスト、出力ガードの fixture
+python3 -B scripts/check-private-source-links.py --fixtures # 配信境界と公開ファイル契約の自己テスト、ページ契約の fixture（tests/contract/）、出力ガードの fixture
 python3 -B scripts/check-private-source-links.py --repo     # public repo 全体に D3/D4
 python3 -B scripts/check-claims.py --fixtures               # claims ガードの fixture
 python3 -B scripts/check-claims.py                          # 配信インベントリの主張レベル検査
 python3 scripts/check-router.py
 python3 scripts/check-mobile-layout.py
 python3 -B scripts/check-mobile-scope.py
+python3 -B scripts/check-budget.py --fixtures               # 分量の検査の fixture（tests/budget/。作り直しは python3 -B tests/budget/generate.py）
+python3 -B scripts/check-budget.py                          # index.html の節ごとの分量、見出し、ヘッダのリンク、FAQ の数、日付
 python3 -B scripts/check-private-source-links.py --list     # URL・コマンド・金額・NAME=・トークン様値の棚卸し（目視レビュー用）
 ```
 
@@ -68,15 +77,18 @@ HTML マーカー（CI）: `exact`, `EIP-3009`, `mined receipt`, `zUSDC`, `testn
 
 配信後の確認（オフラインのガードは配信の挙動を見ません）: preview か本番で `curl -sI` し、4 ファイルの `content-type`、未知のパスが 404、`_redirects` の 302 が残ること、`/router/` と `/router/llms.txt` が 200 のままであることを確かめます。
 
+ページ契約の fixture（`tests/contract/mutations.json`）は、実際の `index.html` を 1 か所だけ書き換えた場合に検査が落ちることを確かめます（メモリの中だけで、ファイルには書きません）。項目の `find` はページにちょうど 1 回あることが必要で、ページの文を変えたら fixture も直します。
+
 claims ガードの例外は 1 文・1 出現ごとに `<!-- claims-ok rule=<rule> text="<文全体>" reason=denial|limitation|plan|technical -->` で付けます。
 行・段落・ページ単位の免除はありません。
 
-ブラウザで EN/JA 切替、FAQ、コピー CTA、390px / 1280px、console error、reduced-motion を確認してください。
+ブラウザで EN/JA 切替、FAQ、コピー CTA、390px / 1280px、console error、reduced-motion を確認してください。あわせて、主ボタンが最初の画面に入ること（1280×720、390×844、EN と JA）、ページの高さ（1280×800 で 5,600px 以下）、`#id` つきの URL が正しい言語でその場所を開くことを確かめます。
 
 ## Publication gates
 
 - 文言の根拠は内部の主張マトリクスに固定（主張 ID で参照。マトリクス自体は repo に置かない）
 - 非公開のホスト名・パス・テンプレート・アドレス・価格・資格情報・private repo リンクを公開物に載せない
 - hosted testnet（Coordinator と facilitator）と self-run の standalone facilitator の構成を 1 文・1 行・1 図に混ぜない
-- 図はページ内の inline SVG（画像ファイルを足さない）。Router との関係は「その route では」と日付つきの記録として書き、限界を必ず添える
+- 画像ファイルを足さない（対比の図は HTML で組む）。Router との関係は「その route では」と日付つきの記録として書き、限界を必ず添える
+- Docs の構成を変える PR が本番に出る前に、その URL を指すこのページの変更を公開しない
 - merge は公開（Cloudflare Pages）。オーナー承認が必要

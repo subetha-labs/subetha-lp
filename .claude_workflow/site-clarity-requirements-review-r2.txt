@@ -1,0 +1,31 @@
+Codex CLI, model gpt-6-astra, sandbox read-only, 2026-12-01. Review of requirements draft r2. Final message only (tool log omitted).
+
+- **SHOULD — §3/§7 baseline finding: PARTLY.** All nine section counts match. However, **4,335 includes the 23-word document title**; body text totals **4,312** under the same text-node counting method. Router similarly totals **2,352**, excluding its nine-word title. The h1 is **20 words**, not 22. The description is 61 rendered words, but 62 if whitespace is inserted around inline markup. Define inline-text handling consistently and recalculate. Reading time remains approximately 19 minutes. Heights were not independently verified.
+
+- **NIT — §3 duplication finding: RESOLVED.** The revision correctly distinguishes overlapping introductions from identical opening paragraphs.
+
+- **BLOCKER (round 1) — L3/C7/Q1: RESOLVED, conditional on Q1 approval.** Visible public-payment disclosure plus a nearby limits link provides an adequate hero minimum; the full design-only, unquantified and correlation qualifications remain mandatory in the limits table, with EN/JA regression fixtures.
+
+- **BLOCKER (round 1) — L6/C7/Q2: RESOLVED.** The Router summary now explicitly retains every required scope limitation, dated evidence and availability restriction, with repository-rule reconciliation.
+
+- **SHOULD — L1/L6/L7 scope finding: PARTLY.** Docs scope and current-offering language are corrected, but “status only in the strip” conflicts with mandatory Router testnet/date disclosures and hosted-testnet delivery-risk wording. Explicitly exempt these contextual qualifications and configuration labels from L1.
+
+- **SHOULD — C6/§7 measurement finding: PARTLY.** Budgets, exceptions and aspirational reading times are clarified. Fix the extraction inconsistencies above; identify navigation baselines as **seven desktop links versus nine mobile links**, and apply the target explicitly to both.
+
+- **SHOULD — L10/L11 anchor/deployment-boundary finding: RESOLVED.** Existing fragments, language switching, redirects, 404 behavior and Router regressions are covered.
+
+- **SHOULD — D8/D9 generated-output finding: RESOLVED.** Required representations, retained raw URLs, metadata safety and V1 warnings are covered.
+
+- **SHOULD — C7/D10/§7 regression finding: RESOLVED.** Named guard runs, positive/negative bilingual fixtures and Docs metadata/test guarantees are explicit.
+
+- **SHOULD — L8/L11/§7 mobile/language finding: RESOLVED.** Equivalent destinations, bilingual CTA visibility and the existing interaction/accessibility checks are retained.
+
+- **SHOULD — §9/Q3 release-order finding: RESOLVED.** Preview-based preparation is allowed; production destinations gate LP publication; Router content remains excluded.
+
+- **NIT — C3 disclosure finding: RESOLVED.** Migration tables and review artifacts explicitly receive public-repository safeguards.
+
+- **SHOULD — NEW, §5 versus L3(c)/(d):** §5 requires a nearby qualification **and full-limits link** wherever linkage claims appear, but L3(c)/(d) permits and tests only the disclosure sentence. Require the disclosure-plus-link combination outside the limits section, and test missing links too.
+
+Reviewed `index.html`, repository rules, the r1 review, and Docs `CLAUDE.md` at `origin/main`. No files changed; no implementation tests run. No additional conflict with Docs rules found.
+
+LGTM

@@ -57,6 +57,11 @@ jobs:
           python3 -B scripts/check-claims.py --fixtures
           python3 -B scripts/check-claims.py
 
+      - name: Validate the page size budgets (offline)
+        run: |
+          python3 -B scripts/check-budget.py --fixtures
+          python3 -B scripts/check-budget.py
+
       - name: Validate Router wallet-free onboarding (offline)
         run: python3 scripts/check-router.py
 
