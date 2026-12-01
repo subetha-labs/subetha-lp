@@ -38,7 +38,7 @@ Open `http://127.0.0.1:4173/`.
 4. Who sees what (`#visibility`) — 限界の全文。公開チェーン / 買い手 / Provider / 運用者（hosted と self-run は別行）/ 直接結び付かないもの / 公開 withdraw、相関、信頼境界
 5. Next steps (`#start`) — Provider（`#providers`。hosted の配信リスクの 1 文を含む）・買い手・評価者の入口、Router の囲み（`#router-relation`。実証用の route 1 本、限定の 4 文、日付）
 6. FAQ (`#faq`) — 匿名か、既存 x402 との両立、顧客側の要件、本番利用、「配信済み」の意味
-7. Contact (`#contact`) — コピー CTA、X、テストネット登録の相談
+7. Contact (`#contact`) — コピー CTA、X、テストネット登録の相談、開発者の名前（1 文。フッターと Router のページのフッターにも名前。2026-12-01 追加: 連絡のメールの署名と、ページの持ち主が同じ人だと確かめられるようにするため。JA もローマ字表記）
 
 JA ブロックの id は `-ja` 付き。`#id` つきの URL を開くと、その id がある言語に切り替わり、その場所が表示されます（保存された言語は変えません）。
 
