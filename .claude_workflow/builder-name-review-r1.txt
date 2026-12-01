@@ -1,0 +1,10 @@
+判定：**merge as is（LGTM）**。必須の修正はありません。
+
+- `index.html:36,47`：英語・日本語とも自然です。「independent developer」は設計パートナーとの協働を否定せず、ブランドとしての「Talk to us」とも矛盾しません。製品の性能・安全性に関する主張も増えていません。
+- `index.html:37,48`、`router/index.html:192,305`：日英で追加内容が対応しています。日本語フッターの `built by Takuya Fujita` もクレジット表記として許容できます。
+- `tests/contract/mutations.json`：83件のmutation検査が成功し、`find` の一意性も維持されています。`router/llms.txt` は利用手順、`404.html` はエラーページであり、今回の氏名追記に伴う同期は不要です。
+- 任意の文書補足：`README.md:41` に「開発者紹介」を追加すると構成説明がより正確になります。`DESIGN_NOTES.md:135` の「Router page out of scope」は前の整理作業の記録なので違反ではありません。今回の氏名表記方針を別途記録するのは有用ですが、必須ではありません。
+
+再実行した claims・Router・budget・private-source-linksのfixture検査は成功しました。ファイル変更はしていません。
+
+未確認：氏名・個人開発という事実の独立確認、内部主張マトリクスへの記録、ブラウザ描画・本番配信。描画は提示された確認結果に依拠しています。
